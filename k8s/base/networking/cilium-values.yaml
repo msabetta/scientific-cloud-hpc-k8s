@@ -1,0 +1,148 @@
+# ============================================================
+# Cilium - Configurazione ottimizzata per cluster HPC/Scientific Cloud
+# ============================================================
+# Questa configurazione di Cilium è ottimizzata per un cluster Kubernetes dedicato a carichi di lavoro HPC e scientifici, con un focus su prestazioni elevate, sicurezza e monitoraggio avanzato. Le impostazioni sono state scelte per massimizzare le prestazioni della rete, ridurre la latenza e garantire una comunicazione efficiente tra i nodi del cluster, pur mantenendo un alto livello di sicurezza e visibilità sulla rete.
+# Le funzionalità di Cilium come Hubble sono abilitate per fornire un monitoraggio dettagliato del traffico di rete, mentre le impostazioni di datapath e IPAM sono
+# configurate per ottimizzare le prestazioni e la scalabilità del cluster. Inoltre, la sostituzione di kube-proxy con Cilium consente di migliorare le prestazioni della rete e ridurre la latenza, rendendo questa configurazione ideale per carichi di lavoro HPC e scientifici che richiedono una comunicazione ad alta velocità tra i nodi del cluster.
+# Questa configurazione è adatta per cluster Kubernetes con versioni 1.24 e successive, e può essere ulteriormente personalizzata in base alle esigenze specifiche del cluster e dei carichi di lavoro. Si consiglia di testare attentamente questa configurazione in un ambiente di staging prima di applicarla in produzione, per assicurarsi che soddisfi le esigenze specifiche del cluster e dei carichi di lavoro HPC e scientifici.
+# Per applicare questa configurazione, è possibile utilizzare il comando:
+#
+# helm upgrade --install cilium cilium/cilium -n kube-system -f k8s/base/networking/cilium-values.yaml
+#
+# Assicurarsi di avere il repository Helm di Cilium aggiunto e aggiornato prima di eseguire il comando di installazione o aggiornamento.
+# Questa configurazione è stata progettata per essere compatibile con le versioni di Kubernetes 1.24 e successive, ma è sempre consigliabile verificare la compatibilità con la versione specifica del cluster in uso e testare la configurazione in un ambiente di staging prima di applicarla in produzione.
+# In caso di problemi o necessità di ulteriori personalizzazioni, consultare la documentazione ufficiale di Cilium e Kubernetes per ulteriori dettagli sulle opzioni di configurazione e best practice per l'ottimizzazione delle prestazioni e della sicurezza della rete in un cluster HPC o scientifico.
+
+# ------------------------------------------------------------
+# Modalità CNI
+# ------------------------------------------------------------
+# La modalità CNI è configurata per utilizzare Cilium come plugin di rete principale, con chaining mode impostato su "none" per evitare l'uso di altri plugin di rete e garantire prestazioni ottimali. L'opzione "exclusive" è abilitata per assicurare che Cilium gestisca completamente la rete del cluster senza interferenze da parte di altri plugin.
+cni:
+  chainingMode: none
+  exclusive: true
+
+# ------------------------------------------------------------
+# Sostituzione kube-proxy (più performance)
+# ------------------------------------------------------------
+# La sostituzione di kube-proxy con Cilium è abilitata per migliorare le prestazioni della rete e ridurre la latenza, consentendo a Cilium di gestire direttamente il traffico di rete senza dover passare attraverso kube-proxy. Questa configurazione è particolarmente vantaggiosa per carichi di lavoro HPC e scientifici che richiedono una comunicazione ad alta velocità tra i nodi del cluster.
+kubeProxyReplacement: strict
+k8sServiceHost: ""
+k8sServicePort: 0
+
+# ------------------------------------------------------------
+# Modalità datapath
+# ------------------------------------------------------------
+# La modalità datapath è configurata per utilizzare "veth", che è una scelta comune per cluster HPC e scientifici in quanto offre buone prestazioni e compatibilità con la maggior parte delle configurazioni di rete. Il tunneling è disabilitato per ridurre la latenza e migliorare le prestazioni, mentre l'opzione "autoDirectNodeRoutes" è abilitata per consentire a Cilium di gestire automaticamente le rotte dei nodi, semplificando la configurazione della rete. L'opzione "enableL7Proxy" è disabilitata per ridurre l'overhead e migliorare le prestazioni, poiché i carichi di lavoro HPC e scientifici spesso non richiedono funzionalità avanzate di proxy a livello 7.
+datapathMode: veth
+tunnel: disabled
+autoDirectNodeRoutes: true
+enableL7Proxy: false
+
+# ------------------------------------------------------------
+# Prestazioni HPC
+# ------------------------------------------------------------
+# Le impostazioni di BPF sono configurate per ottimizzare le prestazioni della rete in un cluster HPC, con la preallocazione delle mappe BPF abilitata per ridurre la latenza e migliorare le prestazioni, e l'aggregazione dei monitor impostata su "medium" per bilanciare la quantità di dati raccolti con le prestazioni complessive del cluster. L'opzione "tproxy" è disabilitata per ridurre l'overhead e migliorare le prestazioni, poiché i carichi di lavoro HPC e scientifici spesso non richiedono funzionalità avanzate di proxy a livello 4.
+bpf:
+  preallocateMaps: true
+  monitorAggregation: medium
+  tproxy: false
+
+# ------------------------------------------------------------
+# Hubble (monitoring rete)
+# ------------------------------------------------------------
+# Hubble è abilitato per fornire un monitoraggio dettagliato del traffico di rete, con metriche specifiche abilitate per DNS, drop, TCP, flow, ICMP e HTTP. Il relay di Hubble è abilitato per consentire la raccolta e l'aggregazione dei dati di monitoraggio da più nodi del cluster, mentre l'interfaccia utente di Hubble è abilitata per fornire una visualizzazione intuitiva delle metriche di rete e facilitare il troubleshooting e l'analisi delle prestazioni della rete.
+# L'abilitazione di Hubble è particolarmente utile in un cluster HPC o scientifico, poiché consente di monitorare in modo dettagliato il traffico di rete e identificare potenziali colli di bottiglia o problemi di comunicazione tra i nodi del cluster, migliorando così le prestazioni complessive del cluster e la stabilità delle applicazioni in esecuzione. Inoltre, le metriche raccolte da Hubble possono essere utilizzate per ottimizzare ulteriormente la configurazione della rete e garantire che il cluster sia in grado di gestire efficacemente i carichi di lavoro HPC e scientifici.
+hubble:
+  enabled: true
+  metrics:
+    enabled:
+      - dns
+      - drop
+      - tcp
+      - flow
+      - icmp
+      - http
+  relay:
+    enabled: true
+  ui:
+    enabled: true
+
+# ------------------------------------------------------------
+# Network Policies
+# ------------------------------------------------------------
+# Cilium supporta le Network Policies di Kubernetes, e questa configurazione è ottimizzata per un cluster HPC o scientifico, con l'obiettivo di garantire un alto livello di sicurezza senza compromettere le prestazioni. Le Network Policies sono abilitate per consentire il controllo del traffico di rete tra i pod, mentre l'opzione "policyEnforcementMode" è impostata su "default" per applicare le policy solo quando sono specificate, evitando così un overhead eccessivo in assenza di policy.
+policyEnforcementMode: default
+
+# ------------------------------------------------------------
+# IPAM
+# ------------------------------------------------------------
+# La configurazione IPAM è impostata per utilizzare il driver "kubernetes", che consente a Cilium di gestire gli indirizzi IP dei pod in modo efficiente e scalabile, integrandosi direttamente con l'API di Kubernetes per assegnare e rilasciare gli indirizzi IP in base alle esigenze del cluster. Questa configurazione è adatta per un cluster HPC o scientifico, poiché consente una gestione efficiente degli indirizzi IP senza introdurre complessità aggiuntiva o overhead, garantendo al contempo una comunicazione fluida tra i nodi del cluster.
+ipam:
+  mode: kubernetes
+
+# ------------------------------------------------------------
+# NodePort ad alte prestazioni
+# ------------------------------------------------------------
+# La configurazione del NodePort è abilitata per consentire l'esposizione dei servizi del cluster su porte specifiche, con un intervallo di porte definito da "30000-32767". L'opzione "bindProtection" è abilitata per proteggere le porte NodePort da processi non autorizzati, migliorando la sicurezza del cluster senza compromettere le prestazioni.
+# L'abilitazione del NodePort è particolarmente utile in un cluster HPC o scientifico, poiché consente di esporre i servizi del cluster in modo efficiente e sicuro, facilitando l'accesso alle applicazioni e ai servizi in esecuzione nel cluster da parte degli utenti e dei sistemi esterni, senza introdurre overhead o complessità aggiuntiva nella gestione della rete del cluster.
+nodePort:
+  enabled: true
+  range: "30000-32767"
+  bindProtection: true
+
+# ------------------------------------------------------------
+# BGP (opzionale per HPC multi-rack)
+# ------------------------------------------------------------
+# La configurazione BGP è disabilitata per impostazione predefinita, poiché non è necessaria in tutti i cluster HPC o scientifici. Tuttavia, se il cluster è distribuito su più rack o richiede una gestione avanzata del routing, è possibile abilitare BGP per consentire a Cilium di gestire dinamicamente le rotte di rete e migliorare la resilienza e le prestazioni della rete in ambienti complessi.
+bgp:
+  enabled: false
+
+# ------------------------------------------------------------
+# Supporto per acceleratori (RDMA / HPC)
+# ------------------------------------------------------------
+# Il supporto per RDMA è disabilitato per impostazione predefinita, poiché non è necessario in tutti i cluster HPC o scientifici. Tuttavia, se il cluster utilizza acceleratori RDMA per migliorare le prestazioni della rete, è possibile abilitare questa funzionalità per consentire a Cilium di gestire efficacemente il traffico di rete RDMA e garantire prestazioni ottimali per i carichi di lavoro che richiedono comunicazione ad alta velocità tra i nodi del cluster.
+# L'abilitazione del supporto per RDMA è particolarmente vantaggiosa in un cluster HPC o scientifico che utilizza acceleratori RDMA, poiché consente di sfruttare appieno le capacità di comunicazione ad alta velocità offerte da questi acceleratori, migliorando così le prestazioni complessive del cluster e la stabilità delle applicazioni in esecuzione.
+enableXDP: false
+# L'opzione "enableBPFTProxy" è disabilitata per ridurre l'overhead e migliorare le prestazioni, poiché i carichi di lavoro HPC e scientifici spesso non richiedono funzionalità avanzate di proxy a livello 4 basate su BPF.
+enableBPFTProxy: false
+
+# ------------------------------------------------------------
+# Configurazione per cluster multi-nodo
+# ------------------------------------------------------------
+# La configurazione per cluster multi-nodo è ottimizzata per garantire una comunicazione efficiente tra i nodi del cluster, con il supporto per IPv4 abilitato e IPv6 disabilitato, poiché molti cluster HPC e scientifici utilizzano ancora principalmente IPv4. Questa configurazione consente a Cilium di gestire efficacemente la rete del cluster, garantendo prestazioni ottimali e una comunicazione fluida tra i nodi del cluster, senza introdurre complessità aggiuntiva o overhead legato alla gestione di IPv6.
+ipv4:
+  enabled: true
+ipv6:
+  enabled: false
+
+# ------------------------------------------------------------
+# DNS
+# ------------------------------------------------------------
+# Il supporto per kube-dns è abilitato per garantire la risoluzione dei nomi all'interno del cluster, consentendo ai pod di comunicare tra loro utilizzando nomi di servizio invece di indirizzi IP, migliorando così la flessibilità e la facilità d'uso della rete del cluster senza compromettere le prestazioni.
+kubeDns:
+  enabled: true
+
+# ------------------------------------------------------------
+# Sicurezza
+# ------------------------------------------------------------
+# La configurazione di sicurezza è ottimizzata per un cluster HPC o scientifico, con il firewall del nodo disabilitato per ridurre la latenza e migliorare le prestazioni, mentre i servizi host sono abilitati per consentire a Cilium di gestire efficacemente il traffico di rete verso e da servizi che girano direttamente sui nodi del cluster, garantendo una comunicazione fluida e prestazioni ottimali per i carichi di lavoro HPC e scientifici.
+# L'abilitazione dei servizi host è particolarmente vantaggiosa in un cluster HPC o scientifico, poiché consente a Cilium di gestire efficacemente il traffico di rete verso e da servizi che girano direttamente sui nodi del cluster, migliorando così le prestazioni complessive del cluster e la stabilità delle applicazioni in esecuzione.
+hostFirewall:
+  enabled: false
+hostServices:
+  enabled: true
+
+# ------------------------------------------------------------
+# Logging
+# ------------------------------------------------------------
+# La configurazione di logging è impostata su "info" per fornire un livello di dettaglio adeguato per il monitoraggio e il troubleshooting, senza introdurre un overhead eccessivo che potrebbe influire sulle prestazioni del cluster. L'opzione "debug" è disabilitata per ridurre ulteriormente l'overhead e migliorare le prestazioni, poiché i carichi di lavoro HPC e scientifici spesso non richiedono un livello di dettaglio di debug per il logging.
+debug:
+  enabled: false
+logLevel: info
+
+# ------------------------------------------------------------
+# Aggiornamenti e compatibilità
+# ------------------------------------------------------------
+# La strategia di aggiornamento è impostata su "rollingUpdate" per consentire aggiornamenti senza interruzioni, garantendo che il cluster rimanga operativo durante il processo di aggiornamento. La compatibilità è specificata per Kubernetes 1.24 e versioni successive, assicurando che questa configurazione sia adatta per i cluster che utilizzano queste versioni di Kubernetes.
+updateStrategy: rollingUpdate
+compatibility: k8sVersion: "1.24+"

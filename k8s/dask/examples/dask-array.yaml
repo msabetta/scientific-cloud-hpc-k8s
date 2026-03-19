@@ -1,0 +1,45 @@
+# Questo file definisce un Job Kubernetes che esegue un test di Dask Array utilizzando l'immagine Docker ufficiale di Dask. Il Job crea un cluster Dask utilizzando Dask Gateway, scala il cluster a 4 worker, e poi esegue un'operazione di calcolo su un array Dask per testare le funzionalità di Dask Array. Dopo il completamento del calcolo, il Job stampa il risultato e poi spegne il cluster Dask. Questa configurazione è utile per verificare che Dask sia correttamente configurato e funzionante all'interno del cluster Kubernetes, e può essere utilizzata come base per eseguire carichi di lavoro più complessi con Dask in futuro.
+# Per applicare questa configurazione, è possibile utilizzare il comando:
+#
+# kubectl apply -f k8s/dask/dask-array.yaml
+#
+# Applicando questa configurazione, il Job sarà creato nel cluster Kubernetes e inizierà a eseguire il test di Dask Array. È possibile monitorare lo stato del Job utilizzando il comando:
+#
+# kubectl get jobs dask-array-test
+#
+# Questo comando consente di verificare che il Job sia in esecuzione correttamente e di monitorare il suo progresso. Una volta completato, è possibile visualizzare i log del Job per vedere il risultato del test di Dask Array utilizzando il comando:
+#
+# kubectl logs job/dask-array-test
+#
+# In generale, questo Job è un elemento chiave per verificare che Dask sia correttamente configurato e funzionante all'interno del cluster Kubernetes, e può essere utilizzato come base per eseguire carichi di lavoro più complessi con Dask in futuro. Inoltre, è possibile modificare questa configurazione per adattarla a esigenze specifiche, come l'esecuzione di test più complessi o l'utilizzo di risorse specifiche per il Job, consentendo una gestione flessibile dei carichi di lavoro Dask all'interno del cluster Kubernetes.
+# In sintesi, questo file definisce un Job Kubernetes che esegue un test di Dask Array utilizzando l'immagine Docker ufficiale di Dask, creando un cluster Dask, eseguendo un'operazione di calcolo su un array Dask, e poi spegnendo il cluster. Per applicare questa configurazione, è possibile utilizzare il comando "kubectl apply" e monitorare lo stato del Job e i suoi log per verificare che Dask sia correttamente configurato e funzionante all'interno del cluster Kubernetes. In generale, questo Job è un elemento chiave per verificare la funzionalità di Dask in un ambiente Kubernetes e può essere modificato per adattarsi a esigenze specifiche in futuro.
+# Inoltre, è possibile utilizzare questa configurazione come base per eseguire carichi di lavoro più complessi con Dask in futuro, consentendo una gestione flessibile dei carichi di lavoro Dask all'interno del cluster Kubernetes e facilitando l'esecuzione di carichi di lavoro scientifici e HPC in un ambiente di cloud scalabile e performante.
+
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: dask-array-test
+spec:
+  template:
+    spec:
+      restartPolicy: Never
+      containers:
+        - name: dask-array
+          image: daskdev/dask:latest
+          command: ["python"]
+          args:
+            - "-c"
+            - |
+              import dask.array as da
+              from dask_gateway import Gateway
+
+              gateway = Gateway()
+              cluster = gateway.new_cluster()
+              cluster.scale(4)
+              client = cluster.get_client()
+
+              x = da.random.random((20000, 20000), chunks=(2000, 2000))
+              y = (x + x.T).mean()
+              print("Result:", y.compute())
+
+              cluster.shutdown()

@@ -1,0 +1,29 @@
+# Questo file YAML definisce una SparkApplication, una risorsa Kubernetes gestita dallo Spark Operator. Serve per eseguire un'applicazione Apache Spark su un cluster Kubernetes. 
+# Cosa fa:
+# 1) Lo Spark Operator legge questo manifest
+# 2) Crea un Pod Driver con 1 core e 1GB RAM
+# 3) Crea 4 Pod Executor, ognuno con 1 core e 1GB RAM
+# 4) Esegue il calcolo di Pi greco (classe SparkPi di esempio di Apache Spark)
+# 5) Quando finisce, i Pod vengono eliminati automaticamente
+apiVersion: sparkoperator.k8s.io/v1beta2 #Usa la versione v1beta2 dell'API dello Spark Operator. È un Custom Resource Definition (CRD) che estende Kubernetes.
+kind: SparkApplication # SparkApplication è il tipo di oggetto custom che rappresenta un job Spark.
+metadata:
+  name: spark-pi # Identificativo univoco dell'applicazione nel namespace. Qui si chiama spark-pi.
+spec:
+  type: Scala # Il codice Spark è scritto in Scala (può essere anche Python o Java)
+  mode: cluster #	Modalità cluster: il Driver gira dentro Kubernetes (alternativa: client, dove il Driver gira fuori)
+  image: spark:latest #	Immagine Docker che contiene Spark. Da questa verranno creati i Pod driver e executor
+  mainClass: org.apache.spark.examples.SparkPi #Classe Java/Scala da eseguire (entry point)
+  mainApplicationFile: "local:///opt/spark/examples/jars/spark-examples.jar" #Percorso del JAR dentro l'immagine Docker che contiene il codice
+  sparkVersion: "3.5.0"
+  sparkConf:
+    "spark.executor.instances": "4"   # Richiede 4 executor (anche se poi viene sovrascritto da executor.instances)
+  driver:
+    cores: 1       # Usa 1 core CPU
+    memory: 1g     # Usa 1 GB di RAM
+  executor:
+    cores: 1         # Ogni executor usa 1 core
+    memory: 1g       # Ogni executor usa 1 GB di RAM
+    instances: 4     # Crea 4 executor (in totale 4 core e 4GB distribuiti)
+
+

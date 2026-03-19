@@ -1,0 +1,11 @@
+# This file defines the Kubernetes namespace for the AI Lab environment. 
+# It is used to logically separate resources related to the AI Lab from other resources in the cluster, allowing for better organization and management of resources.
+# The namespace is named "ai-lab" and can be used to deploy AI-related applications and services within the cluster. By using a dedicated namespace, we can easily manage permissions, resource quotas, and other settings specific to the AI Lab environment without affecting other parts of the cluster.
+# The namespace can be created using the following command:
+#
+# kubectl apply -f k8s/base/namespaces/ai-lab.yaml
+#
+apiversion: v1
+kind: Namespace
+metadata:
+  name: ai-lab

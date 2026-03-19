@@ -1,0 +1,53 @@
+# Questo file definisce un PersistentVolume (PV) e un PersistentVolumeClaim (PVC) per montare un volume BeeGFS in un cluster Kubernetes. Il PV specifica le caratteristiche del volume, come la capacità, i modelli di accesso e la politica di recupero, mentre il PVC richiede una quantità specifica di storage e specifica il PV da utilizzare. Questa configurazione consente ai pod del cluster di accedere al volume BeeGFS in modo efficiente e condiviso, facilitando l'archiviazione dei dati per i carichi di lavoro HPC o scientifici che richiedono un accesso ad alta velocità a grandi quantità di dati.
+# Il PV è configurato con una capacità di 100Gi, accesso in modalità ReadWriteMany, e una politica di recupero "Retain", che significa che il volume non verrà eliminato automaticamente quando il PVC viene eliminato, consentendo di preservare i dati anche se il PVC viene rimosso. Il driver CSI specificato è "beegfs.csi.beeGFS.com", con un volumeHandle "beegfs-pv" e attributi che indicano il server, la share e il subPath del volume BeeGFS.
+# Il PVC richiede 100Gi di storage, con accesso in modalità ReadWriteMany, e specifica il PV "beegfs-pv" da utilizzare. Questa configurazione consente ai pod del cluster di montare il volume BeeGFS e accedere ai dati in modo efficiente, facilitando l'archiviazione dei dati per i carichi di lavoro HPC o scientifici che richiedono un accesso ad alta velocità a grandi quantità di dati.
+# Per applicare questa configurazione, è possibile utilizzare il comando:
+#
+# kubectl apply -f k8s/base/storage/beegfs-mount.yaml
+# Applicando questa configurazione, il PV e il PVC saranno creati nel cluster Kubernetes, consentendo ai pod di montare il volume BeeGFS e accedere ai dati in modo efficiente,
+# facilitando l'archiviazione dei dati per i carichi di lavoro HPC o scientifici che richiedono un accesso ad alta velocità a grandi quantità di dati. Inoltre, è possibile monitorare lo stato del PV e del PVC utilizzando i comandi:
+#
+# kubectl get pv beegfs-pv
+# kubectl get pvc beegfs-pvc
+# 
+# Questi comandi consentono di verificare che il PV e il PVC siano stati creati correttamente e che il PVC sia in stato "Bound", indicando che è stato associato
+# correttamente al PV e che il volume BeeGFS sia pronto per essere montato dai pod del cluster. In caso di problemi, è possibile utilizzare il comando "kubectl describe" per ottenere ulteriori dettagli sullo stato del PV e del PVC e risolvere eventuali problemi di configurazione o di accesso al volume BeeGFS.
+# In generale, questa configurazione di PV e PVC è un elemento chiave per consentire ai pod del cluster di accedere al volume BeeGFS in modo efficiente e condiviso, facilitando l'archiviazione dei dati per i carichi di lavoro HPC o scientifici che richiedono un accesso ad alta velocità a grandi quantità di dati.
+# Inoltre, è possibile modificare questa configurazione in futuro per adattarsi alle esigenze specifiche del cluster e dei carichi di lavoro, consentendo una gestione flessibile dello storage in base ai requisiti dei carichi di lavoro e alle risorse disponibili nel cluster.
+#
+# In sintesi, questo file definisce un PV e un PVC per montare un volume BeeGFS in un cluster Kubernetes, consentendo ai pod di accedere ai dati in modo efficiente e condiviso, facilitando l'archiviazione dei dati per i carichi di lavoro HPC o scientifici che richiedono un accesso ad alta velocità a grandi quantità di dati.
+# Per applicare questa configurazione, è possibile utilizzare il comando "kubectl apply" e monitorare lo stato del PV e del PVC per garantire che siano creati correttamente e pronti per essere utilizzati dai pod del cluster. In caso di problemi, è possibile utilizzare il comando "kubectl describe" per ottenere ulteriori dettagli e risolvere eventuali problemi di configurazione o di accesso al volume BeeGFS.
+# In generale, questa configurazione di PV e PVC è un elemento chiave per consentire ai pod del cluster di accedere al volume BeeGFS in modo efficiente e condiviso, facilitando l'archiviazione dei dati per i carichi di lavoro HPC o scientifici che richiedono un accesso ad alta velocità a grandi quantità di dati, e può essere modificata in futuro per adattarsi alle esigenze specifiche del cluster e dei carichi di lavoro.ù
+apiVersion: v1
+kind: PersistentVolume
+metadata:
+  name: beegfs-pv
+spec:
+  capacity:
+    storage: 100Gi
+  accessModes:
+    - ReadWriteMany
+  persistentVolumeReclaimPolicy: Retain
+  csi:
+    driver: beegfs.csi.beeGFS.com
+    volumeHandle: beegfs-pv
+    volumeAttributes:
+      server: beegfs-server
+      share: beegfs-share
+      subPath: beegfs-subpath
+---
+# Questo file definisce un PersistentVolumeClaim (PVC) per richiedere l'accesso a un volume BeeGFS in un cluster Kubernetes. Il PVC specifica la quantità di storage richiesta, i modelli di accesso e il nome del PersistentVolume (PV) da utilizzare. Questa configurazione consente ai pod del cluster di montare il volume BeeGFS e accedere ai dati in modo efficiente, facilitando l'archiviazione dei dati per i carichi di lavoro HPC o scientifici che richiedono un accesso ad alta velocità a grandi quantità di dati.
+# Il PVC richiede 100Gi di storage, con accesso in modalità ReadWriteMany, e specifica il PV "beegfs-pv" da utilizzare. Questa configurazione consente ai pod del cluster di montare il volume BeeGFS e accedere ai dati in modo efficiente, facilitando l'archiviazione dei dati per i carichi di lavoro HPC o scientifici che richiedono un accesso ad alta velocità a grandi quantità di dati. Per applicare questa configurazione, è possibile utilizzare il comando "kubectl apply" e monitorare lo stato del PVC per garantire che sia creato correttamente e pronto per essere utilizzato dai pod del cluster. In caso di problemi, è possibile utilizzare il comando "kubectl describe" per ottenere ulteriori dettagli e risolvere eventuali problemi di configurazione o di accesso al volume BeeGFS.
+# In generale, questa configurazione di PVC è un elemento chiave per consentire ai pod del cluster di accedere al volume BeeGFS in modo efficiente e condiviso, facilitando l'archiviazione dei dati per i carichi di lavoro HPC o scientifici che richiedono un accesso ad alta velocità a grandi quantità di dati, e può essere modificata in futuro per adattarsi alle esigenze specifiche del cluster e dei carichi di lavoro.
+# In sintesi, questo file definisce un PVC per richiedere l'accesso a un volume BeeGFS in un cluster Kubernetes, consentendo ai pod di montare il volume e accedere ai dati in modo efficiente, facilitando l'archiviazione dei dati per i carichi di lavoro HPC o scientifici che richiedono un accesso ad alta velocità a grandi quantità di dati. Per applicare questa configurazione, è possibile utilizzare il comando "kubectl apply" e monitorare lo stato del PVC per garantire che sia creato correttamente e pronto per essere utilizzato dai pod del cluster. In caso di problemi, è possibile utilizzare il comando "kubectl describe" per ottenere ulteriori dettagli e risolvere eventuali problemi di configurazione o di accesso al volume BeeGFS.
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: beegfs-pvc
+spec:
+  accessModes:
+    - ReadWriteMany
+  resources:
+    requests:
+      storage: 100Gi
+  volumeName: beegfs-pv

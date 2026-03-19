@@ -1,0 +1,24 @@
+# Questa configurazione definisce una ResourceQuota per il namespace "physics", limitando le risorse che possono essere richieste e utilizzate dai pod e dai container all'interno di questo namespace. La quota specifica limiti per CPU, memoria e GPU, garantendo che le risorse del cluster siano utilizzate in modo efficiente e che i carichi di lavoro HPC e scientifici nel namespace "physics" abbiano accesso alle risorse necessarie senza sovraccaricare il cluster.
+# La ResourceQuota è uno strumento importante per la gestione delle risorse in un cluster Kubernetes, poiché consente agli amministratori di definire limiti per le risorse che possono essere
+# richieste e utilizzate dai pod e dai container, garantendo che le risorse del cluster siano gestite in modo efficiente e che i carichi di lavoro non superino le risorse disponibili. In questo caso, la quota limita le richieste di CPU a 200 core e le richieste di memoria a 500Gi, mentre i limiti di CPU sono impostati a 300 core e i limiti di memoria a 800Gi, assicurando che i carichi di lavoro all'interno del namespace "physics" siano gestiti in modo efficace e che le risorse del cluster siano utilizzate in modo ottimale. Inoltre, la quota include un limite per le richieste di GPU NVIDIA, consentendo fino a 10 GPU per i carichi di lavoro che richiedono accelerazione hardware.
+# La ResourceQuota può essere applicata al namespace "physics" utilizzando il comando
+#
+# kubectl apply -f k8s/base/quotas/physics-quota.yaml
+#
+# Applicando questa configurazione, possiamo garantire che le risorse del cluster siano gestite in modo efficiente e che i carichi di lavoro all'interno del namespace "physics" non superino le risorse disponibili, migliorando così la stabilità e le prestazioni del cluster. Inoltre, la ResourceQuota può essere modificata in futuro per adattarsi alle esigenze specifiche del namespace "physics", consentendo una gestione flessibile delle risorse in base ai requisiti dei carichi di lavoro e alle risorse disponibili nel cluster.
+# In generale, questa configurazione di ResourceQuota è un elemento chiave per garantire una gestione efficace delle risorse all'interno del namespace "physics" e per mantenere un ambiente stabile
+# e performante per i carichi di lavoro HPC e scientifici che vi vengono eseguiti.
+# La ResourceQuota è uno strumento essenziale per la gestione delle risorse in un cluster Kubernetes, poiché consente agli amministratori di definire limiti per le risorse che possono
+# essere richieste e utilizzate dai pod e dai container, garantendo che le risorse del cluster siano gestite in modo efficiente e che i carichi di lavoro non superino le risorse disponibili. In questo caso, la quota limita le richieste di CPU a 200 core e le richieste di memoria a 500Gi, mentre i limiti di CPU sono impostati a 300 core e i limiti di memoria a 800Gi, assicurando che i carichi di lavoro all'interno del namespace "physics" siano gestiti in modo efficace e che le risorse del cluster siano utilizzate in modo ottimale. Inoltre, la quota include un limite per le richieste di GPU NVIDIA, consentendo fino a 10 GPU per i carichi di lavoro che richiedono accelerazione hardware.
+apiVersion: v1
+kind: ResourceQuota
+metadata:
+  name: physics-quota
+  namespace: physics
+spec:
+  hard:
+    requests.cpu: "200"
+    requests.memory: 500Gi
+    limits.cpu: "300"
+    limits.memory: 800Gi
+    requests.nvidia.com/gpu: "10"

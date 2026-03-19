@@ -1,0 +1,10 @@
+# This file defines the Kubernetes namespace for the default environment. The "default" namespace is a special namespace in Kubernetes that is used for resources that do not specify a namespace. It is created automatically when the cluster is set up and is used as the default namespace for resources that do not specify one. By defining the "default" namespace explicitly in this file, we can ensure that it exists and can be managed like any other namespace in the cluster. This allows us to organize resources that do not belong to any specific environment or project under the "default" namespace, while still maintaining a clear separation from other namespaces such as "ai-lab".
+# The "default" namespace can be used to deploy general-purpose applications and services that are not specific to any particular environment or project. By using the "default" namespace, we can easily manage permissions, resource quotas, and other settings for these resources without affecting other parts of the cluster. The namespace can be created using the following command:
+# kubectl apply -f k8s/base/namespaces/default.yaml
+# Note that the "default" namespace is already created by Kubernetes, so this file is not strictly necessary. However, it can be useful for documentation purposes and to ensure that the "default" namespace is included in any namespace management processes.
+# Additionally, defining the "default" namespace in this file allows us to apply any specific configurations or labels to it if needed in the future, without having to modify the cluster's default settings.
+# Overall, this file serves as a reference for the "default" namespace and can be used to manage resources that do not belong to any specific environment or project within the Kubernetes cluster.
+apiversion: v1
+kind: Namespace
+metadata:
+  name: default

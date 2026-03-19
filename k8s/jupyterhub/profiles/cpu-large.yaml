@@ -1,0 +1,7 @@
+display_name: "CPU Large"
+description: "8 CPU, 32GB RAM"
+kubespawner_override:
+  cpu_limit: 8
+  cpu_guarantee: 4
+  mem_limit: 32G
+  mem_guarantee: 16G

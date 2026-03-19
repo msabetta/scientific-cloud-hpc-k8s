@@ -1,0 +1,58 @@
+# Questo è un VolcanoJob per GROMACS (software di dinamica molecolare usato in biochimica/fisica), configurato per calcolo parallelo MPI:
+#
+# Punti chiave:
+#
+# - minAvailable: 4 + replicas: 4: GROMACS richiede esattamente 4 processi MPI. Volcano userà il gang scheduling per assicurarsi che tutti e 4 i partano contemporaneamente, oppure nessuno. Evita che la simulazione stalli se solo 3 processi trovano risorse.
+# - policies: Se un pod viene evicted (es. nodo sovraccarico o manutenzione), l'azione RestartJob fa terminare e ricreare tutto il job da capo. Per simulazioni scientifiche è cruciale: non puoi riprendere 3 processi su 4, devi ripartire tutti insieme.
+#
+# Comando GROMACS:
+# * mpirun -np 4: lancia 4 processi MPI distribuiti sui 4 pod
+# * gmx_mpi mdrun: il motore di simulazione molecolare
+# * -s topol.tpr: file di input con la topologia del sistema molecolare
+# * -deffnm simulation: prefisso per i file di output (trajectory, log, energie)
+#
+# Storage:
+# - Volume simdata montato su /data tramite PVC gromacs-pvc
+# - Il file topol.tpr (input) deve essere già presente nel PVC, e lì verranno scritti i risultati della simulazione
+#
+# Flusso: 
+# I 4 pod si avviano contemporaneamente → ognuno esegue un rank MPI → GROMACS distribuisce il calcolo della dinamica molecolare sui 4 processori/nodi → output salvato nel PVC persistente.
+
+apiVersion: batch.volcano.sh/v1alpha1
+kind: Job
+metadata:
+  name: gromacs-mpi 
+spec:
+  schedulerName: volcano
+  minAvailable: 4        # Numero minimo di pod per partire
+  queue: default
+  tasks:
+    - replicas: 4        # Numero di processi MPI (1 per pod)
+      name: gmx-mpi
+      policies:
+        - event: PodEvicted # 
+          action: RestartJob
+      template:
+        spec:
+          restartPolicy: Never
+          containers:
+            - name: gromacs
+              image: ghcr.io/scientific-cloud/gromacs-mpi:latest
+              workingDir: /data
+              command:
+                - mpirun
+                - -np
+                - "4"
+                - gmx_mpi
+                - mdrun
+                - -s
+                - topol.tpr
+                - -deffnm
+                - simulation
+              volumeMounts:
+                - name: simdata
+                  mountPath: /data
+          volumes:
+            - name: simdata
+              persistentVolumeClaim:
+                claimName: gromacs-pvc

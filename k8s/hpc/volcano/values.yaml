@@ -1,0 +1,152 @@
+# ============================================================
+# Volcano Scheduler - Configurazione per HPC / Cloud Scientifico
+# ============================================================
+
+# ------------------------------------------------------------
+# Scheduler Volcano
+# ------------------------------------------------------------
+# Questa configurazione definisce le impostazioni per il Volcano Scheduler, un sistema di scheduling avanzato progettato per gestire carichi di lavoro HPC e scientifici in ambienti Kubernetes. Il Volcano Scheduler è abilitato con una replica, e include una serie di plugin che migliorano la gestione dei carichi di lavoro HPC, come il plugin di priorità, il plugin gang scheduling, il plugin DRF (Dominant Resource Fairness), e altri. Questa configurazione consente di ottimizzare l'allocazione delle risorse e la gestione dei carichi di lavoro HPC in un ambiente Kubernetes, migliorando così la tracciabilità e la gestione dei processi HPC in un ambiente di cloud scientifico o HPC.
+scheduler:
+  enabled: true # Abilita il Volcano Scheduler, consentendo di gestire i carichi di lavoro HPC e scientifici in ambienti Kubernetes in modo efficiente e ottimizzato, migliorando così la tracciabilità e la gestione dei processi HPC in un ambiente di cloud scientifico o HPC.
+  replicas: 1 # Imposta il numero di repliche del Volcano Scheduler a 1, garantendo che ci sia un'istanza attiva del scheduler per gestire i carichi di lavoro HPC e scientifici in ambienti Kubernetes, migliorando così la tracciabilità e la gestione dei processi HPC in un ambiente di cloud scientifico o HPC.
+
+  config:
+    # Abilita plugin utili per HPC e carichi di lavoro scientifici    
+    plugins:
+      - name: priority # Abilita il plugin di priorità, consentendo di assegnare priorità ai carichi di lavoro HPC e scientifici in ambienti Kubernetes, migliorando così la tracciabilità e la gestione dei processi HPC in un ambiente di cloud scientifico o HPC.
+      - name: gang # Abilita il plugin di gang scheduling, consentendo di eseguire carichi di lavoro HPC e scientifici che richiedono l'esecuzione simultanea di più processi in ambienti Kubernetes, migliorando così la tracciabilità e la gestione dei processi HPC in un ambiente di cloud scientifico o HPC.
+      - name: conformance # Abilita il plugin di conformità, consentendo di garantire che i carichi di lavoro HPC e scientifici in ambienti Kubernetes siano conformi a determinate regole e politiche, migliorando così la tracciabilità e la gestione dei processi HPC in un ambiente di cloud scientifico o HPC.
+      - name: drf # Abilita il plugin DRF (Dominant Resource Fairness), consentendo di gestire le risorse in modo equo tra i carichi di lavoro HPC e scientifici in ambienti Kubernetes, migliorando così la tracciabilità e la gestione dei processi HPC in un ambiente di cloud scientifico o HPC.
+      - name: predicates # Abilita il plugin di predicati, consentendo di definire regole e condizioni per l'allocazione delle risorse ai carichi di lavoro HPC e scientifici in ambienti Kubernetes, migliorando così la tracciabilità e la gestione dei processi HPC in un ambiente di cloud scientifico o HPC.
+      - name: proportion # Abilita il plugin di proporzione, consentendo di gestire le risorse in modo proporzionale tra i carichi di lavoro HPC e scientifici in ambienti Kubernetes, migliorando così la tracciabilità e la gestione dei processi HPC in un ambiente di cloud scientifico o HPC.
+      - name: nodeorder # Abilita il plugin di ordinamento dei nodi, consentendo di ordinare i nodi in base a determinati criteri per l'allocazione delle risorse ai carichi di lavoro HPC e scientifici in ambienti Kubernetes, migliorando così la tracciabilità e la gestione dei processi HPC in un ambiente di cloud scientifico o HPC.
+      - name: binpack # Abilita il plugin di impacchettamento binario, consentendo di impacchettare i carichi di lavoro HPC e scientifici in modo efficiente nei nodi Kubernetes, migliorando così la tracciabilità e la gestione dei processi HPC in un ambiente di cloud scientifico o HPC.
+
+# Configurazione plugin
+# Questo codice configura 4 plugin dello scheduler Volcano, ciascuno specializzato in una logica di scheduling diversa:
+#
+# 1) Priority (weight: 100/50/10) Definisce 3 livelli di priorità. I job "high" vengono schedulati prima di quelli "normal", che a loro volta hanno precedenza sui "low". Il peso determina quanto la priorità influenza la decisione finale.
+# 2) Gang Scheduling (gang-scheduling: true) Per job paralleli (MPI/ML distribuito): o schedula TUTTI i task insieme, o nessuno. Evita lo stallo dove alcuni task partono e altri no per mancanza di risorse, lasciando il job in deadlock.
+# 3) DRF - Dominant Resource Fairness (enable-dominant-resource: true) Alloca risorse in modo equo tra utenti/team. Calcola la "risorsa dominante" (quella che ogni job richiede di più in proporzione) e cerca di bilanciare l'uso tra i vari carichi di lavoro.
+# 4) Binpack (binpack-weight: 5) Compatta i pod su meno nodi possibile anziché distribuirli. Riduce il numero di nodi accesi, risparmiando energia e costi, ma aumenta il rischio di singoli punti di fallimento.
+#
+# In sintesi: combinano priorità aziendali, correttezza per job paralleli, equità tra utenti e efficienza delle risorse.
+
+    pluginConfig:
+      - name: priority 
+        arguments:
+          tiers:
+            - name: high  
+              weight: 100
+            - name: normal
+              weight: 50
+            - name: low
+              weight: 10
+
+      - name: gang
+        arguments:
+          gang-scheduling: true
+
+      - name: drf
+        arguments:
+          enable-dominant-resource: true
+
+      - name: binpack
+        arguments:
+          binpack-weight: 5
+
+# ------------------------------------------------------------
+# Volcano Controller
+# ------------------------------------------------------------
+
+# Il Volcano Controller è il "cervello operativo" che gestisce le risorse personalizzate di Volcano nel cluster. In pratica:
+
+# Cosa gestisce:
+
+# VolcanoJob → crea e monitora i job HPC/batch, assicurandosi che i task partano nell'ordine corretto e gestendo i retry in caso di fallimento
+# Queue → amministra le code di lavoro e la loro capacità, decidendo quali job entrano in esecuzione
+# PodGroup → raggruppa i pod correlati (essenziale per il gang scheduling, dove tutti i task di un job devono partire insieme)
+
+# Funzione pratica: Quando sottometti un job MPI con 100 task, il controller crea il PodGroup, lo mette in coda, coordina con lo scheduler per l'allocazione delle risorse, e monitora l'esecuzione fino al completamento. Senza di esso, i job Volcano rimarrebbero "candidati" senza mai partire.
+
+# In sintesi: trasforma le definizioni YAML dei job in workload effettivamente in esecuzione nel cluster.
+
+controller:
+  enabled: true # attiva il controller, che è il componente responsabile di gestire le risorse personalizzate di Volcano (come i VolcanoJobs, le Queue, i PodGroup)
+  replicas: 1 # esegue una sola replica del controller. Per ambienti di produzione con alta disponibilità, si consiglia di aumentare replicas a 3.
+
+# ------------------------------------------------------------
+# Admission Controller
+# ------------------------------------------------------------
+# valida che i job Volcano siano configurati correttamente (es. controlla che le risorse richieste siano disponibili, valida la sintassi dei PodGroup, applica default per campi mancanti) e può modificare (mutare) le risorse in arrivo prima del deployment. Agisce come "portinaio" che filtra ciò che entra nel cluster.
+admission:
+  enabled: true # attiva il webhook di ammissione che intercetta e valida le richieste API prima che vengano applicate al cluster
+  replicas: 1 # esegue una singola replica del servizio
+
+# ------------------------------------------------------------
+# Volcano Webhook
+# ------------------------------------------------------------
+# riceve le chiamate di validazione e mutazione da Kubernetes, applicando regole di business ai VolcanoJob (es. controlla limiti di risorse, inietta sidecar, corregge configurazioni errate). Funziona insieme all'admission controller per garantire che solo job validi vengano schedulati.
+webhook:
+  enabled: true # attiva il webhook che intercetta le richieste API a Kubernetes
+  replicas: 1 # esegue una singola replica del servizio webhook
+
+
+# ------------------------------------------------------------
+# Volcano Job Controller
+# ------------------------------------------------------------
+# gestisce il ciclo di vita dei job batch/HPC, creando i PodGroup per lo scheduling, coordinando l'esecuzione dei task, e monitorando il completamento dei workload. Senza questo componente, non sarebbe possibile creare e gestire job Volcano nel cluster.
+job:
+  enabled: true # attiva il controller dedicato alla gestione dei VolcanoJob
+
+# ------------------------------------------------------------
+# Queueing System
+# ------------------------------------------------------------
+
+# Rappresenta il sistema di code (queues) di Volcano:
+
+# 1) enabled: true → attiva la gestione delle code per dividere le risorse del cluster tra diversi team o progetti
+# 2) default: weight: 1 → configura la coda predefinita dove finiscono i job che non specificano un'altra coda, assegnandole peso 1 nella distribuzione delle risorse
+# 
+# Come funziona: In Volcano le code fungono da "contenitori" di capacità. Se hai più code (es. ai-lab con weight 4, physics con weight 2 e default con weight 1), le risorse del cluster vengono suddivise proporzionalmente: 4/7 all'AI, 2/7 alla fisica, 1/7 alla coda default. 
+# I job vengono messi in coda e schedulati solo quando la loro coda ha capacità disponibile.
+
+
+queues:
+  enabled: true
+  default:
+    weight: 1
+
+# ------------------------------------------------------------
+# Metrics e Monitoring
+# ------------------------------------------------------------
+
+# Abilita l'esportazione delle metriche per il monitoring:
+
+# 1) enabled: true → espone metriche Prometheus sugli endpoint /metrics dei componenti Volcano (scheduler, controller, ecc.), come numero di job in coda, tempo di attesa, risorse allocate
+# 2) serviceMonitor: enabled: true → crea automaticamente una risorsa ServiceMonitor di Prometheus Operator, che dice a Prometheus dove e come raccogliere queste metriche
+#
+# In pratica: permette di visualizzare in Grafana lo stato del cluster HPC, creare allarmi su job bloccati, monitorare l'utilizzo delle code e analizzare le performance dello scheduling, senza configurare manualmente lo scraping.
+
+metrics:
+  enabled: true
+  serviceMonitor:
+    enabled: true
+
+# ------------------------------------------------------------
+# Logging
+# # ------------------------------------------------------------
+# Questo parametro imposta il livello di dettaglio dei log dei componenti Volcano (scheduler, controller, webhook):
+
+# 3 → livello Debug, registra informazioni dettagliate sulle decisioni di scheduling, allocazioni di risorse, transizioni di stato dei job e operazioni interne
+# Scala tipica:
+
+# 0 = Error (solo errori critici)
+# 1 = Warning (avvisi)
+# 2 = Info (messaggi generali)
+# 3 = Debug (dettagli operativi utili per troubleshooting)
+# 4+ = Trace (molto verboso, per debug profondo)
+#
+# In produzione si consiglia 2 (Info) o 1 (Warning) per non saturare lo storage dei log, mentre 3 è utile in sviluppo o quando si investigano problemi di scheduling.
+
+logLevel: 3

@@ -1,0 +1,178 @@
+# ============================================================
+# DaskHub - Configurazione per Cloud Scientifico / HPC
+# ============================================================
+# Questa configurazione di DaskHub è ottimizzata per un ambiente di cloud scientifico o HPC, con l'obiettivo di fornire un'infrastruttura scalabile e performante per l'esecuzione di carichi di lavoro Dask e JupyterHub. La configurazione include impostazioni specifiche per JupyterHub, Dask Gateway e l'integrazione con lo storage, garantendo che i carichi di lavoro possano accedere alle risorse necessarie in modo efficiente e senza interruzioni.
+# La configurazione di JupyterHub include impostazioni per l'autenticazione, la gestione degli utenti e le risorse assegnate ai singoli utenti, consentendo una gestione flessibile e sicura degli ambienti di lavoro per i ricercatori e gli scienziati che utilizzano JupyterHub per le loro attività di sviluppo e analisi dei dati. La configurazione di Dask Gateway include impostazioni per la gestione dei cluster Dask, consentendo agli utenti di creare e gestire cluster Dask in modo semplice e intuitivo, con risorse assegnate in base alle esigenze specifiche dei carichi di lavoro.
+# L'integrazione con lo storage è configurata per consentire ai carichi di lavoro di accedere a uno storage S3 compatibile, come Ceph o MinIO, garantendo che i dati possano essere archiviati e recuperati in modo efficiente e sicuro. Questa configurazione è un elemento chiave per garantire che i carichi di lavoro Dask e JupyterHub possano accedere alle risorse necessarie in modo efficiente e senza interruzioni, facilitando
+# l'esecuzione di carichi di lavoro scientifici e HPC in un ambiente di cloud scalabile e performante. Inoltre, questa configurazione può essere modificata in futuro per adattarsi alle esigenze specifiche del cluster e dei carichi di lavoro, consentendo una gestione flessibile delle risorse e dello storage in base ai requisiti dei carichi di lavoro e alle risorse disponibili nel cluster.
+# In sintesi, questa configurazione di DaskHub è ottimizzata per un ambiente di cloud scientifico o HPC, con impostazioni specifiche per JupyterHub, Dask Gateway
+# e l'integrazione con lo storage, garantendo che i carichi di lavoro possano accedere alle risorse necessarie in modo efficiente e senza interruzioni, facilitando l'esecuzione di carichi di lavoro scientifici e HPC in un ambiente di cloud scalabile e performante. Per applicare questa configurazione, è possibile utilizzare il comando "helm install" o "helm upgrade" per installare o aggiornare DaskHub nel cluster Kubernetes, assicurandosi di specificare questo file come valori personalizzati per la configurazione di DaskHub.
+#
+# helm install daskhub daskhub/daskhub -f k8s/dask/daskhub-values.yaml
+#
+# Applicando questa configurazione, DaskHub sarà installato o aggiornato nel cluster Kubernetes con le impostazioni specificate in questo file, consentendo agli utenti di accedere a JupyterHub e Dask Gateway con le risorse e l'integrazione con lo storage configurate in modo ottimale per un ambiente di cloud scientifico o HPC. Inoltre, è possibile monitorare lo stato di DaskHub e dei suoi componenti utilizzando i comandi "kubectl get" e "kubectl describe" per garantire che tutto sia configurato correttamente e funzionante come previsto.
+# In generale, questa configurazione di DaskHub è un elemento chiave per garantire che i carichi di lavoro Dask e JupyterHub possano accedere alle risorse necessarie in modo efficiente e senza interruzioni, facilitando l'esecuzione di carichi di lavoro scientifici e HPC in un ambiente di cloud scalabile e performante, e può essere modificata in futuro per adattarsi alle esigenze specifiche del cluster e dei carichi di lavoro, consentendo una gestione flessibile delle risorse e dello storage in base ai requisiti dei carichi di lavoro e alle risorse disponibili nel cluster.
+# In sintesi, questa configurazione di DaskHub è ottimizzata per un ambiente di cloud scientifico o HPC, con impostazioni specifiche per JupyterHub, Dask Gateway e l'integrazione con lo storage, garantendo che i carichi di lavoro possano accedere alle risorse necessarie in modo efficiente e senza interruzioni, facilitando l'esecuzione di carichi di lavoro scientifici e HPC in un ambiente di cloud scalabile e performante. Per applicare questa configurazione, è possibile utilizzare il comando "helm install" o "helm upgrade" per installare o aggiornare DaskHub nel cluster Kubernetes, assicurandosi di specificare questo file come valori personalizzati per la configurazione di DaskHub.
+# Applicando questa configurazione, DaskHub sarà installato o aggiornato nel cluster Kubernetes con le impostazioni specificate in questo file, consentendo agli utenti di accedere a Jupyter
+# 
+# Hub e Dask Gateway con le risorse e l'integrazione con lo storage configurate in modo ottimale per un ambiente di cloud scientifico o HPC. Inoltre, è possibile monitorare lo stato di DaskHub e dei suoi componenti utilizzando i comandi "kubectl get" e "kubectl describe" per garantire che tutto sia configurato correttamente e funzionante come previsto.
+
+# ------------------------------------------------------------
+# JupyterHub
+# ------------------------------------------------------------
+
+# La configurazione di JupyterHub è ottimizzata per un ambiente di cloud scientifico o HPC, con impostazioni specifiche per l'autenticazione, la gestione degli utenti e le risorse assegnate ai singoli utenti. Questa configurazione consente una gestione flessibile e sicura degli ambienti di lavoro per i ricercatori e gli scienziati che utilizzano JupyterHub per le loro attività di sviluppo e analisi dei dati, garantendo che ogni utente abbia accesso alle risorse necessarie in modo efficiente e senza interruzioni.
+# L'autenticazione è configurata per consentire l'accesso a un gruppo specifico di utenti, con privilegi di amministratore assegnati a un utente specifico. Le risorse assegnate ai singoli utenti sono configurate per garantire che ogni utente abbia accesso a una quantità adeguata di CPU e memoria, con limiti e garanzie specificati per garantire prestazioni ottimali e una gestione efficiente delle risorse del cluster.
+# Inoltre, sono configurati profili di risorse predefiniti per consentire agli utenti di scegliere facilmente tra diverse configurazioni di risorse in base alle esigenze specifiche dei loro carichi di lavoro, facilitando così l'esecuzione di carichi di lavoro scientifici e HPC in un ambiente di cloud scalabile e performante. Questa configurazione è un elemento chiave per garantire che gli utenti di JupyterHub possano accedere alle risorse necessarie in modo efficiente e senza interruzioni, facilitando l'esecuzione di carichi di lavoro scientifici e HPC in un ambiente di cloud scalabile e performante.
+# In sintesi, questa configurazione di JupyterHub è ottimizzata per un ambiente di cloud scientifico o HPC, con impostazioni specifiche per l'autenticazione, la gestione degli utenti e le risorse assegnate ai singoli utenti, garantendo una gestione flessibile e sicura degli ambienti di lavoro per i ricercatori e gli scienziati che utilizzano JupyterHub per le loro attività di sviluppo e analisi dei dati. Per applicare questa configurazione, è possibile utilizzare il comando "helm install" o "helm upgrade" per installare o aggiornare DaskHub nel cluster Kubernetes, assicurandosi di specificare questo file come valori personalizzati per la configurazione di DaskHub.
+# Applicando questa configurazione, JupyterHub sarà configurato con le impostazioni specificate in questo file, consentendo agli utenti di accedere a JupyterHub con le risorse e
+# l'autenticazione configurate in modo ottimale per un ambiente di cloud scientifico o HPC. Inoltre, è possibile monitorare lo stato di JupyterHub e dei suoi componenti utilizzando i comandi "kubectl get" e "kubectl describe" per garantire che tutto sia configurato correttamente e funzionante come previsto.
+# In generale, questa configurazione di JupyterHub è un elemento chiave per garantire che gli utenti di JupyterHub possano accedere alle risorse necessarie in modo efficiente e senza interruzioni, facilitando l'esecuzione di carichi di lavoro scientifici e HPC in un ambiente di cloud scalabile e performante, e può essere modificata in futuro per adattarsi alle esigenze specifiche del cluster e dei carichi di lavoro, consentendo una gestione flessibile delle risorse e dell'autenticazione in base ai requisiti dei carichi di lavoro e alle risorse disponibili nel cluster.
+
+jupyterhub:
+  hub:
+    config:
+      Authenticator:
+        admin_users:
+          - admin
+        allowed_users:
+          - mario
+          - physics-team
+          - ai-lab
+      JupyterHub:
+        admin_access: true
+
+  singleuser:
+    storage:
+      type: dynamic
+      dynamic:
+        storageClass: ceph-rbd
+        pvcNameTemplate: claim-{username}
+        volumeNameTemplate: volume-{username}
+        storageAccessModes: ["ReadWriteOnce"]
+        storageCapacity: 20Gi
+
+    defaultUrl: "/lab"
+    defaultProfile: "CPU Small"      
+    
+    image:
+      name: daskdev/dask-notebook # L'immagine "daskdev/dask-notebook" è una scelta popolare per gli ambienti JupyterHub in un cluster HPC o scientifico, poiché include una serie di pacchetti e strumenti preinstallati per l'analisi dei dati e il machine learning, oltre a essere ottimizzata per l'esecuzione in ambienti di cloud scalabili e performanti. Questa immagine consente agli utenti di JupyterHub di accedere a un ambiente di lavoro completo e pronto all'uso, facilitando così l'esecuzione di carichi di lavoro scientifici e HPC in un ambiente di cloud scalabile e performante.
+      tag: latest
+
+    memory:
+      limit: 8G # Il limite di memoria per i singoli utenti è configurato a 8GB, consentendo agli utenti di accedere a una quantità adeguata di memoria per le loro attività di sviluppo e analisi dei dati, garantendo prestazioni ottimali e una gestione efficiente delle risorse del cluster. Questa configurazione è particolarmente vantaggiosa in un ambiente di cloud scientifico o HPC, poiché consente agli utenti di JupyterHub di eseguire carichi di lavoro che richiedono una quantità significativa di memoria, migliorando così le prestazioni complessive del cluster e la stabilità delle applicazioni in esecuzione.
+      guarantee: 4G # La garanzia di memoria per i singoli utenti è configurata a 4GB, garantendo che ogni utente abbia accesso a una quantità minima di memoria per le loro attività di sviluppo e analisi dei dati, migliorando così le prestazioni complessive del cluster e la stabilità delle applicazioni in esecuzione. Questa configurazione è particolarmente vantaggiosa in un ambiente di cloud scientifico o HPC, poiché consente agli utenti di JupyterHub di eseguire carichi di lavoro che richiedono una quantità significativa di memoria, migliorando così le prestazioni complessive del cluster e la stabilità delle applicazioni in esecuzione.
+    cpu:
+      limit: 4 # Il limite di CPU per i singoli utenti è configurato a 4 core, consentendo agli utenti di accedere a una quantità adeguata di CPU per le loro attività di sviluppo e analisi dei dati, garantendo prestazioni ottimali e una gestione efficiente delle risorse del cluster. Questa configurazione è particolarmente vantaggiosa in un ambiente di cloud scientifico o HPC, poiché consente agli utenti di JupyterHub di eseguire carichi di lavoro che richiedono una quantità significativa di CPU, migliorando così le prestazioni complessive del cluster e la stabilità delle applicazioni in esecuzione.
+      guarantee: 2 # La garanzia di CPU per i singoli utenti è configurata a 2 core, garantendo che ogni utente abbia accesso a una quantità minima di CPU per le loro attività di sviluppo e analisi dei dati, migliorando così le prestazioni complessive del cluster e la stabilità delle applicazioni in esecuzione. Questa configurazione è particolarmente vantaggiosa in un ambiente di cloud scientifico o HPC, poiché consente agli utenti di JupyterHub di eseguire carichi di lavoro che richiedono una quantità significativa di CPU, migliorando così le prestazioni complessive del cluster e la stabilità delle applicazioni in esecuzione.
+
+    extraEnv:
+      DASK_DISTRIBUTED__SCHEDULER__WORK_STEALING: "True" # Abilita il work stealing per migliorare l'efficienza dei cluster Dask, consentendo ai worker di rubare lavoro da altri worker quando sono inattivi, migliorando così le prestazioni complessive del cluster e la stabilità delle applicazioni in esecuzione.
+      DASK_DISTRIBUTED__WORKER__MEMORY__TARGET: "0.8" # Imposta il target di utilizzo della memoria al 80%, consentendo ai worker di Dask di iniziare a spostare i dati su disco quando la memoria raggiunge questo livello, migliorando così la gestione della memoria e prevenendo l'esaurimento della memoria nei cluster Dask, garantendo prestazioni ottimali e una maggiore stabilità delle applicazioni in esecuzione.
+      DASK_DISTRIBUTED__WORKER__MEMORY__SPILL: "0.9" # Imposta il limite di utilizzo della memoria al 90%, consentendo ai worker di Dask di iniziare a spostare i dati su disco quando la memoria raggiunge questo livello, migliorando così la gestione della memoria e prevenendo l'esaurimento della memoria nei cluster Dask, garantendo prestazioni ottimali e una maggiore stabilità delle applicazioni in esecuzione.
+      DASK_DISTRIBUTED__WORKER__MEMORY__PAUSE: "0.95" # Imposta il limite di utilizzo della memoria al 95%, consentendo ai worker di Dask di mettere in pausa l'esecuzione dei task quando la memoria raggiunge questo livello, migliorando così la gestione della memoria e prevenendo l'esaurimento della memoria nei cluster Dask, garantendo prestazioni ottimali e una maggiore stabilità delle applicazioni in esecuzione.
+
+    # I profili di risorse predefiniti consentono agli utenti di scegliere facilmente tra diverse configurazioni di risorse in base alle esigenze specifiche dei loro carichi di lavoro, facilitando così l'esecuzione di carichi di lavoro scientifici e HPC in un ambiente di cloud scalabile e performante. Questi profili sono particolarmente vantaggiosi in un ambiente di cloud scientifico o HPC, poiché consentono agli utenti di JupyterHub di eseguire carichi di lavoro con diverse esigenze di risorse, migliorando così le prestazioni complessive del cluster e la stabilità delle applicazioni in esecuzione.
+    profileList:
+      - display_name: "CPU Small" # Il profilo "CPU Small" è configurato per fornire 2 CPU e 4GB di RAM, consentendo agli utenti di JupyterHub di eseguire carichi di lavoro che richiedono una quantità moderata di risorse, garantendo prestazioni ottimali e una gestione efficiente delle risorse del cluster. Questa configurazione è particolarmente vantaggiosa in un ambiente di cloud scientifico o HPC, poiché consente agli utenti di JupyterHub di eseguire carichi di lavoro con esigenze di risorse moderate, migliorando così le prestazioni complessive del cluster e la stabilità delle applicazioni in esecuzione.
+        description: "2 CPU, 4GB RAM"
+        kubespawner_override:
+          cpu_limit: 2
+          cpu_guarantee: 1
+          mem_limit: 4G
+          mem_guarantee: 2G
+
+      - display_name: "CPU Large" # Il profilo "CPU Large" è configurato per fornire 8 CPU e 32GB di RAM, consentendo agli utenti di JupyterHub di eseguire carichi di lavoro che richiedono una quantità significativa di risorse, garantendo prestazioni ottimali e una gestione efficiente delle risorse del cluster. Questa configurazione è particolarmente vantaggiosa in un ambiente di cloud scientifico o HPC, poiché consente agli utenti di JupyterHub di eseguire carichi di lavoro con esigenze di risorse elevate, migliorando così le prestazioni complessive del cluster e la stabilità delle applicazioni in esecuzione.
+        description: "8 CPU, 32GB RAM"
+        kubespawner_override:
+          cpu_limit: 8
+          cpu_guarantee: 4
+          mem_limit: 32G
+          mem_guarantee: 16G
+
+      - display_name: "GPU" # Il profilo "GPU" è configurato per fornire 1 GPU, 4 CPU e 16GB di RAM, consentendo agli utenti di JupyterHub di eseguire carichi di lavoro che richiedono l'accelerazione hardware delle GPU, garantendo prestazioni ottimali e una gestione efficiente delle risorse del cluster. Questa configurazione è particolarmente vantaggiosa in un ambiente di cloud scientifico o HPC, poiché consente agli utenti di JupyterHub di eseguire carichi di lavoro con esigenze di risorse elevate e che richiedono l'accelerazione hardware delle GPU, migliorando così le prestazioni complessive del cluster e la stabilità delle applicazioni in esecuzione.
+        description: "1 GPU, 4 CPU, 16GB RAM"
+        kubespawner_override:
+          cpu_limit: 4
+          mem_limit: 16G
+          extra_resource_limits:
+            nvidia.com/gpu: 1
+
+# ------------------------------------------------------------
+# Dask Gateway
+# ------------------------------------------------------------
+# La configurazione di Dask Gateway è ottimizzata per un ambiente di cloud scientifico o HPC, con impostazioni specifiche per la gestione dei cluster Dask, consentendo agli utenti di creare e gestire cluster Dask in modo semplice e intuitivo, con risorse assegnate in base alle esigenze specifiche dei carichi di lavoro. Questa configurazione include impostazioni per il backend del gateway, con risorse specificate per il scheduler e i worker, nonché configurazioni aggiuntive per le opzioni del cluster e le variabili d'ambiente, garantendo che i cluster Dask siano configurati in modo ottimale per un ambiente di cloud scientifico o HPC.
+# Inoltre, la configurazione di Traefik è inclusa per abilitare l'accesso a Dask Gateway e JupyterHub tramite ingressi, consentendo agli utenti di accedere
+# a questi servizi in modo semplice e sicuro, migliorando così l'esperienza utente e facilitando l'esecuzione di carichi di lavoro scientifici e HPC in un ambiente di cloud scalabile e performante. Questa configurazione è un elemento chiave per garantire che i cluster Dask siano gestiti in modo efficiente e che gli utenti possano accedere a Dask Gateway e JupyterHub con le risorse e le configurazioni ottimali per un ambiente di cloud scientifico o HPC.
+dask-gateway:
+  gateway:
+    backend:
+      scheduler:
+        cores: 2
+        memory: 4Gi
+      worker:
+        cores: 2
+        memory: 4Gi
+        replicas: 2
+    # Le opzioni del cluster consentono di definire configurazioni personalizzate per i cluster Dask creati dagli utenti, facilitando così l'esecuzione di carichi di lavoro scientifici e HPC in un ambiente di cloud scalabile e performante. In questo caso, le opzioni del cluster includono configurazioni per il numero di CPU, la quantità di memoria e il numero di worker, consentendo agli utenti di creare cluster Dask con risorse adeguate alle esigenze specifiche dei loro carichi di lavoro.  
+    extraConfig:
+      cluster_options: |
+        from dask_gateway_server.options import Options, Integer, Float
+
+        def options():
+            return Options(
+                Integer("cores", default=2, min=1, max=32, label="CPU per worker"),
+                Integer("memory", default=4, min=1, max=256, label="Memoria (GiB) per worker"),
+                Integer("workers", default=2, min=1, max=100, label="Numero di worker"),
+            )
+      # Le variabili d'ambiente consentono di configurare ulteriormente il comportamento dei cluster Dask, migliorando così le prestazioni e la stabilità delle applicazioni in esecuzione. In questo caso, le variabili d'ambiente sono configurate per aumentare i timeout di connessione e TCP, consentendo ai cluster Dask di gestire meglio le connessioni in ambienti di cloud scientifico o HPC, migliorando così le prestazioni complessive del cluster e la stabilità delle applicazioni in esecuzione.
+      environment: |
+        DASK_DISTRIBUTED__COMM__TIMEOUTS__CONNECT: "60s"
+        DASK_DISTRIBUTED__COMM__TIMEOUTS__TCP: "120s"
+# In sintesi, questa configurazione di Dask Gateway è ottimizzata per un ambiente di cloud scientifico o HPC, con impostazioni specifiche per la gestione dei cluster Dask, consentendo agli utenti di creare e gestire cluster Dask in modo semplice e intuitivo, con risorse assegnate in base alle esigenze specifiche dei carichi di lavoro. Inoltre, la configurazione di Traefik è inclusa per abilitare l'accesso a Dask Gateway e JupyterHub tramite ingressi, consentendo agli utenti di accedere a questi servizi in modo semplice e sicuro, migliorando così l'esperienza utente e facilitando l'esecuzione di carichi di lavoro scientifici e HPC in un ambiente di cloud scalabile e performante. Per applicare questa configurazione, è possibile utilizzare il comando "helm install" o "helm upgrade" per installare o aggiornare DaskHub nel cluster Kubernetes, assicurandosi di specificare questo file come valori personalizzati per la configurazione di DaskHub.
+# Applicando questa configurazione, Dask Gateway sarà configurato con le impostazioni specificate in questo file, consentendo agli utenti di creare e gestire cluster Dask con le risorse
+  traefik:  # La configurazione di Traefik è inclusa per abilitare l'accesso a Dask Gateway e JupyterHub tramite ingressi, consentendo agli utenti di accedere a questi servizi in modo semplice e sicuro, migliorando così l'esperienza utente e facilitando l'esecuzione di carichi di lavoro scientifici e HPC in un ambiente di cloud scalabile e performante. Questa configurazione è un elemento chiave per garantire che i cluster Dask siano gestiti in modo efficiente e che gli utenti possano accedere a Dask Gateway e JupyterHub con le risorse e le configurazioni ottimali per un ambiente di cloud scientifico o HPC.
+    enabled: true
+    ingress:
+      hosts:
+        - host: dask-gateway.cloud.local # L'host "dask-gateway.cloud.local" è configurato per consentire l'accesso a Dask Gateway tramite un ingresso Traefik, migliorando così l'esperienza utente e facilitando l'esecuzione di carichi di lavoro scientifici e HPC in un ambiente di cloud scalabile e performante. Questa configurazione consente agli utenti di accedere a Dask Gateway in modo semplice e sicuro, garantendo che i cluster Dask siano gestiti in modo efficiente e che gli utenti possano accedere a Dask Gateway con le risorse e le configurazioni ottimali per un ambiente di cloud scientifico o HPC.
+          paths:       
+        - host: jupyterhub.cloud.local # L'host "jupyterhub.cloud.local" è configurato per consentire l'accesso a JupyterHub tramite un ingresso Traefik, migliorando così l'esperienza utente e facilitando l'esecuzione di carichi di lavoro scientifici e HPC in un ambiente di cloud scalabile e performante. Questa configurazione consente agli utenti di accedere a JupyterHub in modo semplice e sicuro, garantendo che gli utenti di JupyterHub possano accedere alle risorse necessarie in modo efficiente e senza interruzioni, facilitando l'esecuzione di carichi di lavoro scientifici e HPC in un ambiente di cloud scalabile e performante.
+          paths:  
+
+# ------------------------------------------------------------
+# DaskHub
+# ------------------------------------------------------------
+# La configurazione di DaskHub è ottimizzata per un ambiente di cloud scientifico o HPC, con impostazioni specifiche per l'integrazione tra JupyterHub e Dask Gateway, consentendo agli utenti di accedere a entrambi i servizi in modo semplice e intuitivo, con risorse assegnate in base alle esigenze specifiche dei carichi di lavoro. Questa configurazione include impostazioni per l'uso del gateway, con URL specificati per Dask Gateway e JupyterHub, garantendo che gli utenti possano accedere a questi servizi con le risorse e le configurazioni ottimali per un ambiente di cloud scientifico o HPC.
+# Inoltre, la configurazione di DaskHub è un elemento chiave per garantire che i cluster Dask siano gestiti in modo efficiente e che gli utenti possano accedere a Dask Gateway e JupyterHub con le risorse e le configurazioni ottimali per un ambiente di cloud scientifico o HPC, facilitando così l'esecuzione di carichi di lavoro scientifici e HPC in un ambiente di cloud scalabile e performante. Per applicare questa configurazione, è possibile utilizzare il comando "helm install" o "helm upgrade" per installare o aggiornare DaskHub nel cluster Kubernetes, assicurandosi di specificare questo file come valori personalizzati per la configurazione di DaskHub.
+# Applicando questa configurazione, DaskHub sarà configurato con le impostazioni specificate in questo file, consentendo agli utenti di accedere a Dask Gateway e JupyterHub con
+daskhub: # La configurazione di DaskHub è ottimizzata per un ambiente di cloud scientifico o HPC, con impostazioni specifiche per l'integrazione tra JupyterHub e Dask Gateway, consentendo agli utenti di accedere a entrambi i servizi in modo semplice e intuitivo, con risorse assegnate in base alle esigenze specifiche dei carichi di lavoro. Questa configurazione include impostazioni per l'uso del gateway, con URL specificati per Dask Gateway e JupyterHub, garantendo che gli utenti possano accedere a questi servizi con le risorse e le configurazioni ottimali per un ambiente di cloud scientifico o HPC.
+  useGateway: true
+  gateway:
+    url: "http://dask-gateway:8000" # L'URL "http://dask-gateway:8000" è configurato per consentire a DaskHub di accedere a Dask Gateway, migliorando così l'integrazione tra i due servizi e facilitando l'esecuzione di carichi di lavoro scientifici e HPC in un ambiente di cloud scalabile e performante. Questa configurazione consente agli utenti di DaskHub di accedere a Dask Gateway in modo semplice e intuitivo, garantendo che i cluster Dask siano gestiti in modo efficiente e che gli utenti possano accedere a Dask Gateway con le risorse e le configurazioni ottimali per un ambiente di cloud scientifico o HPC.
+  jupyterhub:
+    url: "http://jupyterhub:8000" # L'URL "http://jupyterhub:8000" è configurato per consentire a DaskHub di accedere a JupyterHub, migliorando così l'integrazione tra i due servizi e facilitando l'esecuzione di carichi di lavoro scientifici e HPC in un ambiente di cloud scalabile e performante. Questa configurazione consente agli utenti di DaskHub di accedere a JupyterHub in modo semplice e intuitivo, garantendo che gli utenti di JupyterHub possano accedere alle risorse necessarie in modo efficiente e senza interruzioni, facilitando l'esecuzione di carichi di lavoro scientifici e HPC in un ambiente di cloud scalabile e performante.
+
+# ------------------------------------------------------------
+# Storage (S3 / Ceph / NFS)
+# ------------------------------------------------------------
+global: # La configurazione dello storage è ottimizzata per un ambiente di cloud scientifico o HPC, con impostazioni specifiche per l'integrazione con uno storage S3 compatibile, come Ceph o MinIO, garantendo che i dati possano essere archiviati e recuperati in modo efficiente e sicuro. Questa configurazione include variabili d'ambiente per le credenziali di accesso allo storage, l'endpoint, la regione e le impostazioni di sicurezza, consentendo ai carichi di lavoro Dask e JupyterHub di accedere allo storage in modo efficiente e senza interruzioni, facilitando così l'esecuzione di carichi di lavoro scientifici e HPC in un ambiente di cloud scalabile e performante.
+  extraEnv:
+    - name: AWS_ACCESS_KEY_ID # La variabile d'ambiente "AWS_ACCESS_KEY_ID" è configurata per consentire ai carichi di lavoro Dask e JupyterHub di accedere alle credenziali di accesso allo storage S3 compatibile, come Ceph o MinIO, migliorando così l'integrazione con lo storage e facilitando l'esecuzione di carichi di lavoro scientifici e HPC in un ambiente di cloud scalabile e performante. Questa configurazione consente ai carichi di lavoro Dask e JupyterHub di accedere allo storage in modo efficiente e senza interruzioni, garantendo che i dati possano essere archiviati e recuperati in modo efficiente e sicuro.
+      valueFrom:
+        secretKeyRef:
+          name: s3-credentials # Il nome del secret "s3-credentials" è configurato per consentire ai carichi di lavoro Dask e JupyterHub di accedere alle credenziali di accesso allo storage S3 compatibile, come Ceph o MinIO, migliorando così l'integrazione con lo storage e facilitando l'esecuzione di carichi di lavoro scientifici e HPC in un ambiente di cloud scalabile e performante. Questa configurazione consente ai carichi di lavoro Dask e JupyterHub di accedere allo storage in modo efficiente e senza interruzioni, garantendo che i dati possano essere archiviati e recuperati in modo efficiente e sicuro.
+          key: access_key 
+    - name: AWS_SECRET_ACCESS_KEY # La variabile d'ambiente "AWS_SECRET_ACCESS_KEY" è configurata per consentire ai carichi di lavoro Dask e JupyterHub di accedere alle credenziali di accesso allo storage S3 compatibile, come Ceph o MinIO, migliorando così l'integrazione con lo storage e facilitando l'esecuzione di carichi di lavoro scientifici e HPC in un ambiente di cloud scalabile e performante. Questa configurazione consente ai carichi di lavoro Dask e JupyterHub di accedere allo storage in modo efficiente e senza interruzioni, garantendo che i dati possano essere archiviati e recuperati in modo efficiente e sicuro.
+      valueFrom:
+        secretKeyRef:
+          name: s3-credentials
+          key: secret_key
+    - name: DASK_S3_ENDPOINT # La variabile d'ambiente "DASK_S3_ENDPOINT" è configurata per consentire ai carichi di lavoro Dask e JupyterHub di accedere all'endpoint dello storage S3 compatibile, come Ceph o MinIO, migliorando così l'integrazione con lo storage e facilitando l'esecuzione di carichi di lavoro scientifici e HPC in un ambiente di cloud scalabile e performante. Questa configurazione consente ai carichi di lavoro Dask e JupyterHub di accedere allo storage in modo efficiente e senza interruzioni, garantendo che i dati possano essere archiviati e recuperati in modo efficiente e sicuro.
+      value: "https://s3.cloud.local"
+    - name: DASK_S3_REGION_NAME # La variabile d'ambiente "DASK_S3_REGION_NAME" è configurata per consentire ai carichi di lavoro Dask e JupyterHub di accedere alla regione dello storage S3 compatibile, come Ceph o MinIO, migliorando così l'integrazione con lo storage e facilitando l'esecuzione di carichi di lavoro scientifici e HPC in un ambiente di cloud scalabile e performante. Questa configurazione consente ai carichi di lavoro Dask e JupyterHub di accedere allo storage in modo efficiente e senza interruzioni, garantendo che i dati possano essere archiviati e recuperati in modo efficiente e sicuro.
+      value: "us-east-1"
+    - name: DASK_S3_USE_HTTPS # La variabile d'ambiente "DASK_S3_USE_HTTPS" è configurata per consentire ai carichi di lavoro Dask e JupyterHub di accedere allo storage S3 compatibile utilizzando HTTPS, migliorando così la sicurezza dell'integrazione con lo storage e facilitando l'esecuzione di carichi di lavoro scientifici e HPC in un ambiente di cloud scalabile e performante. Questa configurazione consente ai carichi di lavoro Dask e JupyterHub di accedere allo storage in modo efficiente e senza interruzioni, garantendo che i dati possano essere archiviati e recuperati in modo efficiente e sicuro.
+      value: "True"
+    - name: DASK_S3_VERIFY_SSL # La variabile d'ambiente "DASK_S3_VERIFY_SSL" è configurata per consentire ai carichi di lavoro Dask e JupyterHub di accedere allo storage S3 compatibile senza verificare i certificati SSL, migliorando così la compatibilità con storage S3 che utilizzano certificati autofirmati o non validi, facilitando l'esecuzione di carichi di lavoro scientifici e HPC in un ambiente di cloud scalabile e performante. Questa configurazione consente ai carichi di lavoro Dask e JupyterHub di accedere allo storage in modo efficiente e senza interruzioni, garantendo che i dati possano essere archiviati e recuperati in modo efficiente e sicuro, anche quando lo storage S3 utilizza certificati SSL non validi o autofirmati.
+      value: "False"

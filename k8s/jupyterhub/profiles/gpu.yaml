@@ -1,0 +1,7 @@
+display_name: "GPU"
+description: "1 GPU, 4 CPU, 16GB RAM"
+kubespawner_override:
+  cpu_limit: 4
+  mem_limit: 16G
+  extra_resource_limits:
+    nvidia.com/gpu: 1

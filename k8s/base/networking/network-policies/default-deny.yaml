@@ -1,0 +1,18 @@
+# This file defines a default deny network policy for the Kubernetes cluster. The default deny policy is used to restrict all ingress and egress traffic to and from pods in the cluster, effectively blocking all network communication unless explicitly allowed by other network policies. By applying this default deny policy, we can enhance the security of the cluster by preventing unauthorized access and communication between pods. This policy can be applied using the following command:
+# 
+# kubectl apply -f k8s/base/networking/network-policies/default-deny.yaml
+#
+# Note that this default deny policy will block all traffic to and from pods in the cluster, so it is important to ensure that any necessary network policies are created and applied to allow required communication between pods and services. This default deny policy serves as a baseline for securing the cluster, and additional network policies can be created to allow specific traffic as needed while still maintaining a secure environment.
+# By using a default deny policy, we can help to prevent unauthorized access and communication between pods in the cluster, which can help to mitigate potential security risks and protect sensitive applications and data. It is important to carefully manage and configure network policies in the cluster to ensure that necessary communication is allowed while still maintaining a secure environment. Overall, this file serves as a reference for implementing a default deny network policy in the Kubernetes cluster, and can be used as a starting point for creating more specific network policies as needed to allow required communication while still maintaining a secure environment.
+# Note that this default deny policy will block all traffic to and from pods in the cluster, so it is important to ensure that any necessary network policies are created and applied to allow required communication between pods and services. This default deny policy serves as a baseline for securing the cluster, and additional network policies can be created to allow specific traffic as needed while still maintaining a secure environment.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: default-deny
+spec:
+  podSelector: {}
+  policyTypes:
+    - Ingress
+    - Egress
+  ingress: []
+  egress: []  

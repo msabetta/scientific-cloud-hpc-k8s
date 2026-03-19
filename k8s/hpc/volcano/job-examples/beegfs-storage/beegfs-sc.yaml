@@ -1,0 +1,16 @@
+apiVersion: storage.k8s.io/v1
+kind: StorageClass
+metadata:
+  name: beegfs-sc
+provisioner: csi.beegfs.io
+parameters:
+  # Indirizzo del management server BeeGFS
+  beegfs.mgmtdHost: "beegfs-mgmt.default.svc.cluster.local"
+
+  # Opzionale: mount con RDMA
+  beegfs.clientConf: |
+    connUseRDMA = true
+    connRDMATypeOfService = 0
+
+reclaimPolicy: Retain
+volumeBindingMode: Immediate

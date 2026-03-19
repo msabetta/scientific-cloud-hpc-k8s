@@ -1,0 +1,68 @@
+### --- KUBERNETES & CLUSTER ---
+# Mai caricare le credenziali di accesso al cluster
+.kubeconfig
+kubeconfig
+kubeconfig.yaml
+*kubeconfig.yaml
+auth-token.txt
+
+### --- SECRETS & SECURITY ---
+# File contenenti password, certificati o chiavi API
+*.pem
+*.key
+*.crt
+*.p12
+*.gpg
+# Escludi file secret, ma includi quelli criptati (es. Sealed Secrets)
+*secret.yaml
+*secrets.yaml
+!.sealed-secret.yaml
+.env
+.env.*
+!.env.example
+
+### --- HELM ---
+# Dipendenze dei chart scaricate localmente
+charts/*/charts/
+charts/*/tmpcharts/
+/charts/*.tgz
+helm-charts/
+
+### --- TERRAFORM (se usato per l'infra) ---
+.terraform/
+*.tfstate
+*.tfstate.backup
+*.tfvars
+*.tfvars.json
+
+### --- TOOLS & BUILD ---
+# Binari, log e file temporanei
+bin/
+obj/
+*.log
+/tmp/
+.nfs*
+
+### --- IDE & SYSTEM ---
+# File specifici degli editor e del sistema operativo
+.vscode/
+.idea/
+*.swp
+*.swo
+.DS_Store
+Thumbs.db
+desktop.ini
+
+### --- LANGUAGES (Comuni in K8s) ---
+# Node.js
+node_modules/
+npm-debug.log*
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# Go
+/vendor/

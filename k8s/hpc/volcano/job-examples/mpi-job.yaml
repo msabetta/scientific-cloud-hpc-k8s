@@ -1,0 +1,26 @@
+# Questo è un VolcanoJob per un'applicazione MPI (calcolo parallelo HPC):
+
+# Componenti chiave:
+# - minAvailable: 4 → richiede che tutti e 4 i task siano pronti prima di partire (gang scheduling). Se ci sono solo 3 nodi disponibili, il job aspetta. Evita deadlock dove parte solo una parte dei processi MPI.
+# - schedulerName: volcano → usa lo scheduler Volcano invece di kube-scheduler, abilitando plugin come gang, priority e DRF.
+# - tasks.replicas: 4 → crea 4 pod identici (i worker MPI).
+# - command: ["mpirun", "-np", "4", ...] → esegue mpirun che coordina 4 processi MPI distribuiti sui 4 pod. I processi si scambiano messaggi via rete per calcoli paralleli.
+# - restartPolicy: Never → se un pod fallisce, non viene riavviato (comportamento tipico per job batch che devono completare o fallire definitivamente).
+# Flusso: Volcano crea un PodGroup di 4 pod → aspetta che ci siano 4 nodi liberi → schedula tutti insieme → mpirun su ogni pod si connette agli altri → esegue il calcolo parallelo mpi_hello.
+apiVersion: batch.volcano.sh/v1alpha1
+kind: Job
+metadata:
+  name: mpi-test
+spec:
+  minAvailable: 4
+  schedulerName: volcano
+  tasks:
+    - replicas: 4
+      name: mpi-worker
+      template:
+        spec:
+          containers:
+            - name: mpi
+              image: scientific-cloud/openmpi:latest
+              command: ["mpirun", "-np", "4", "/opt/mpi/mpi_hello"]
+          restartPolicy: Never

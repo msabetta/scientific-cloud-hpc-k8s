@@ -1,0 +1,21 @@
+# This file defines the Kubernetes namespace for the research environment. The "research" namespace is used to logically separate resources related to research projects and applications from other resources in the cluster, allowing for better organization and management of resources specific to research workloads. By using a dedicated namespace, we can easily manage permissions, resource quotas, and other settings specific to the research environment without affecting other parts of the cluster. The namespace can be created using the following command:
+# 
+# kubectl apply -f k8s/base/namespaces/research.yaml
+#
+# Defining the "research" namespace in this file allows us to ensure that it exists and can be managed like any other namespace in the cluster. This allows us to organize resources related to research
+# projects and applications under the "research" namespace, while still maintaining a clear separation from other namespaces such as "default", "ai-lab", and "physics". By using namespaces effectively, we can improve the organization and management of resources within the Kubernetes cluster, making it easier to deploy and manage research-related workloads.
+# 
+# Overall, this file serves as a reference for the "research" namespace and can be used to manage resources that belong to the research environment within the Kubernetes cluster.
+# Note that the "research" namespace is not created by default in Kubernetes, so this file is necessary to create it and manage
+# resources within it. By applying this file, we can ensure that the "research" namespace is available for use and can be used to deploy research-related applications and services within the cluster.
+# 
+# Additionally, defining the "research" namespace in this file allows us to apply any specific configurations or labels to it if needed in the future, without having to modify the cluster's default settings.
+# 
+# This can help us maintain a clear separation of resources and ensure that the research environment is properly managed within the Kubernetes cluster.
+# Overall, this file serves as a reference for the "research" namespace and can be used to manage resources that belong to the research environment within the Kubernetes cluster.
+#
+# By using namespaces effectively, we can improve the organization and management of resources within the Kubernetes cluster, making it easier to deploy and manage research-related workloads.
+apiversion: v1
+kind: Namespace
+metadata:
+  name: research

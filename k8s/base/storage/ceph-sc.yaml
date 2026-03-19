@@ -1,0 +1,50 @@
+# Questa configurazione definisce un PersistentVolume (PV) e un PersistentVolumeClaim (PVC) per l'utilizzo di uno storage Ceph all'interno del cluster Kubernetes. Il PV è configurato con una capacità di 100Gi, accesso in modalità ReadWriteMany, e una politica di recupero dei volumi impostata su Retain, il che significa che i dati non verranno eliminati quando il PVC viene cancellato. Il PVC richiede lo stesso accesso e capacità del PV e specifica il nome del PV da utilizzare. Questa configurazione consente ai carichi di lavoro nel namespace "ai-lab" di utilizzare lo storage Ceph per archiviare i dati in modo persistente, garantendo che i dati rimangano disponibili anche se i pod vengono riavviati o spostati all'interno del cluster.
+# Per applicare questa configurazione, è possibile utilizzare il comando:
+#
+# kubectl apply -f k8s/base/storage/ceph-sc.yaml
+#
+# Applicando questa configurazione, il PV e il PVC saranno creati nel cluster Kubernetes, consentendo
+# ai carichi di lavoro nel namespace "ai-lab" di utilizzare lo storage Ceph per archiviare i dati in modo persistente, garantendo che i dati rimangano disponibili anche se i pod vengono riavviati o spostati all'interno del cluster. Inoltre, è possibile monitorare lo stato del PV e del PVC utilizzando i comandi:
+#
+# kubectl get pv ceph-pv
+# kubectl get pvc ceph-pvc -n ai-lab
+#
+# Questi comandi consentono di verificare che il PV e il PVC siano stati creati correttamente e che il PVC sia in stato "Bound", indicando che è stato associato correttamente al PV e che lo storage Ceph sia pronto per essere utilizzato dai carichi di lavoro nel namespace "ai-lab". In caso di problemi, è possibile utilizzare il comando "kubectl describe" per ottenere ulteriori dettagli sullo stato del PV e del PVC e risolvere eventuali problemi di configurazione o di accesso allo storage Ceph.
+# In generale, questa configurazione di PV e PVC è un elemento chiave per consentire ai carichi di lavoro nel namespace "ai-lab" di utilizzare lo storage Ceph in modo efficiente e persistente, facilitando l'archiviazione dei dati per i carichi di lavoro che richiedono un accesso ad alta velocità a grandi quantità di dati, e può essere modificata in futuro per adattarsi alle esigenze specifiche del cluster e dei carichi di lavoro.
+# In sintesi, questo file definisce un PV e un PVC per l'utilizzo di uno storage Ceph all'interno del cluster Kubernetes, consentendo ai carichi di lavoro nel namespace "ai-lab" di archiviare i dati in modo persistente e garantendo che i dati rimangano disponibili anche se i pod vengono riavviati o spostati all'interno del cluster. Per applicare questa configurazione, è possibile utilizzare il comando "kubectl apply" e monitorare lo stato del PV e del PVC per garantire che siano creati correttamente e pronti per essere utilizzati dai carichi di lavoro nel namespace "ai-lab". In caso di problemi, è possibile utilizzare il comando "kubectl describe" per ottenere ulteriori dettagli e risolvere eventuali problemi di configurazione o di accesso allo storage Ceph.
+apiVersion: v1
+kind: PersistentVolume
+metadata:
+  name: ceph-pv
+spec:
+  capacity:
+    storage: 100Gi
+  accessModes:
+    - ReadWriteMany
+  persistentVolumeReclaimPolicy: Retain
+  csi:
+    driver: ceph.csi.ceph.com
+    volumeHandle: ceph-pv
+    volumeAttributes:
+      clusterID: ceph-cluster
+      pool: ceph-pool
+      image: ceph-image
+      subPath: ceph-subpath
+---
+# Questo file definisce un PersistentVolumeClaim (PVC) per richiedere l'accesso a uno storage Ceph in un cluster Kubernetes. Il PVC specifica la quantità di storage richiesta, i modelli di accesso e il nome del PersistentVolume (PV) da utilizzare. Questa configurazione consente ai carichi di lavoro nel namespace "ai-lab" di utilizzare lo storage Ceph per archiviare i dati in modo persistente, garantendo che i dati rimangano disponibili anche se i pod vengono riavviati o spostati all'interno del cluster. Per applicare questa configurazione, è possibile utilizzare il comando "kubectl apply" e monitorare lo stato del PVC per garantire che sia creato correttamente e pronto per essere utilizzato dai carichi di lavoro nel namespace "ai-lab". In caso di problemi, è possibile utilizzare il comando "kubectl describe" per ottenere ulteriori dettagli e risolvere eventuali problemi di configurazione o di accesso allo storage Ceph.
+# In generale, questa configurazione di PVC è un elemento chiave per consentire ai carichi di lavoro nel namespace "ai-lab" di utilizzare lo storage Ceph in modo efficiente
+# e persistente, facilitando l'archiviazione dei dati per i carichi di lavoro che richiedono un accesso ad alta velocità a grandi quantità di dati, e può essere modificata in futuro per adattarsi alle esigenze specifiche del cluster e dei carichi di lavoro.
+# In sintesi, questo file definisce un PVC per richiedere l'accesso a uno storage Ceph in un cluster Kubernetes, consentendo ai carichi di lavoro nel namespace "ai-lab" di archiviare i dati in modo persistente e garantendo che i dati rimangano disponibili anche se i pod vengono riavviati o spostati all'interno del cluster. Per applicare questa configurazione, è possibile utilizzare il comando "kubectl apply" e monitorare lo stato del PVC per garantire che sia creato correttamente e pronto per essere utilizzato dai carichi di lavoro nel namespace "ai-lab". In caso di problemi, è possibile utilizzare il comando "kubectl describe" per ottenere ulteriori dettagli e risolvere eventuali problemi di configurazione o di accesso allo storage Ceph.
+# La configurazione del PV e del PVC per lo storage Ceph è un elemento chiave per consentire ai carichi di lavoro nel namespace "ai-lab" di utilizzare lo storage in modo efficiente e persistente, facilitando l'archiviazione dei dati per i carichi di lavoro che richiedono un accesso ad alta velocità a grandi quantità di dati, e può essere modificata in futuro per adattarsi alle esigenze specifiche del cluster e dei carichi di lavoro.
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: ceph-pvc
+  namespace: ai-lab
+spec:
+  accessModes:    
+    - ReadWriteMany
+  resources:
+    requests:
+      storage: 100Gi
+  volumeName: ceph-pv

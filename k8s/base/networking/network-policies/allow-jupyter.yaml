@@ -1,0 +1,35 @@
+# This file defines a Kubernetes NetworkPolicy that allows ingress and egress traffic to and from pods labeled with "app: jupyter" within the "default" namespace. The policy allows all traffic between these pods on port 8888, which is commonly used for Jupyter notebooks. By applying this NetworkPolicy, we can ensure that only traffic from and to the Jupyter pods is allowed, while other traffic is restricted according to the default network policies in place. This helps to enhance the security of the Jupyter environment by limiting access to only the necessary pods and ports.
+# The NetworkPolicy can be applied using the following command:
+#
+# kubectl apply -f k8s/base/networking/network-policies/allow-jupyter.yaml
+#
+# Note that this NetworkPolicy assumes that the Jupyter pods are labeled with "app: jupyter". If the pods have different labels, the policy will need to be updated accordingly to match the correct labels. Additionally, this policy allows all traffic between the Jupyter pods, which may not be desirable in all cases. Depending on the specific requirements of the Jupyter environment, it may be necessary to further restrict the allowed traffic by specifying additional rules or using more specific selectors. Overall, this NetworkPolicy serves as a basic example of how to allow traffic to and from Jupyter pods within the "default" namespace, and can be modified as needed to fit the specific needs of the environment.
+# By using NetworkPolicies effectively, we can enhance the security of our Kubernetes cluster by controlling the flow of traffic between pods and namespaces, ensuring that only authorized traffic is allowed to reach sensitive applications like Jupyter notebooks.
+# Additionally, by applying this NetworkPolicy, we can help to prevent unauthorized access to the Jupyter environment and protect it from potential security threats that may arise from unrestricted network traffic. Overall, this file serves as a reference for allowing traffic to and from Jupyter pods within the "default" namespace, and can be used as a starting point for implementing more complex network policies as needed.
+# Note that this NetworkPolicy is specific to the "default" namespace, so if the Jupyter pods are deployed in a different namespace, the policy will need to be updated to reflect the correct namespace. Additionally, this policy allows all traffic between the Jupyter pods, which may not be desirable in all cases. Depending on the specific requirements of the Jupyter environment, it may be necessary to further restrict the allowed traffic by specifying additional rules or using more specific selectors. Overall, this NetworkPolicy serves as a basic example of how to allow traffic to and from Jupyter pods within a specific namespace, and can be modified as needed to fit the specific needs of the environment.
+# By using NetworkPolicies effectively, we can enhance the security of our Kubernetes cluster by controlling the flow of traffic between pods and namespaces, ensuring that only authorized traffic is allowed to reach sensitive applications like Jupyter notebooks. Additionally, by applying this NetworkPolicy, we can help to prevent unauthorized access to the Jupyter environment and protect it from potential security threats that may arise from unrestricted network traffic. Overall, this file serves as a reference for allowing traffic to and from Jupyter pods within a specific namespace, and can be used as a starting point for implementing more complex network policies as needed.
+apiversion: v1
+kind: NetworkPolicy
+metadata:
+  name: allow-jupyter
+  namespace: default
+spec:
+  podSelector:
+    matchLabels:
+      app: jupyter
+  policyTypes:
+  - Ingress
+  - Egress
+  ingress:
+  - from:
+    - podSelector:
+        matchLabels:
+          app: jupyter
+  egress:
+  - to:
+    - podSelector:
+        matchLabels:
+          app: jupyter
+    ports:
+    - protocol: TCP
+      port: 8888

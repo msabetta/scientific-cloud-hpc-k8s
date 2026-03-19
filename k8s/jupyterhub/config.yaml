@@ -1,0 +1,189 @@
+# ============================================================
+# JupyterHub - Configurazione per HPC / Cloud Scientifico
+# ============================================================
+# Il file è diviso in sezioni di primo livello che configurano componenti diversi di JupyterHub:
+# hub           → Il "cervello" centrale (autenticazione, gestione utenti)
+# proxy         → Il proxy HTTP che instrada le richieste
+# singleuser    → Configurazione dei notebook degli utenti
+# networkPolicy → Regole di rete Kubernetes
+# cull          → Sistema di spegnimento automatico
+# ingress       → Esposizione esterna (opzionale)
+#
+# Riepilogo visivo
+#
+# ┌─────────────────────────────────────────────────────────────┐
+# │  UTENTE                                                      │
+# │  Accede a JupyterHub                                         │
+# └──────────────┬──────────────────────────────────────────────┘
+#                │
+#                ▼
+# ┌─────────────────────────────────────────────────────────────┐
+# │  INGRESS (disabled=false)                                    │
+# │  ┌──────────────┐  ┌──────────────────────────┐             │
+# │  │ Host:        │  │ TLS:                     │             │
+# │  │ jupyterhub.  │  │ Secret: jupyterhub-tls   │             │
+# │  │ example.com  │  │ (certificato HTTPS)      │             │
+# │  └──────────────┘  └──────────────────────────┘             │
+# └──────────────┬──────────────────────────────────────────────┘
+#                │
+#                ▼
+# ┌─────────────────────────────────────────────────────────────┐
+# │  NETWORK POLICY (enabled=true)                               │
+# │  ├── Permette: traffico verso proxy                          │
+# │  ├── Permette: DNS lookup                                    │
+# │  └── Blocca:  traffico tra pod utente                        │
+# └──────────────┬──────────────────────────────────────────────┘
+#                │
+#                ▼
+# ┌─────────────────────────────────────────────────────────────┐
+# │  CULLING (enabled=true)                                      │
+# │  Ogni 10 min controlla: "Server inattivo da >1h?"            │
+# │  └── Se sì → Arresta server per liberare risorse             │
+# └─────────────────────────────────────────────────────────────
+
+hub:
+  config:
+    JupyterHub:
+      admin_access: true #Permette agli amministratori di accedere ai notebook degli altri utenti. È utile per debugging o supporto.
+
+    Authenticator:
+      admin_users: #Lista degli utenti con privilegi amministrativi
+        - admin
+      allowed_users: #Lista degli utenti che possono accedere al sistema
+        - mario #utente singolo
+        - physics-team #gruppo/utente condiviso per il team fisica
+        - ai-lab #team o laboratorio AI
+#Nota: Senza allowed_users specificati, tutti gli utenti autenticati potrebbero accedere. Qui si limita l'accesso solo a chi è in lista.
+  extraEnv:
+    JUPYTERHUB_CRYPT_KEY: "auto" 
+    #Chiave crittografica usata da JupyterHub per cifrare dati sensibili (come cookie di sessione).
+    #Con valore "auto", JupyterHub ne genera una automaticamente all'avvio.
+
+# ------------------------------------------------------------
+# Proxy
+# ------------------------------------------------------------
+# Il proxy instrada le richieste HTTP agli user server. Il secretToken è una chiave condivisa tra hub e proxy per autenticarsi reciprocamente. In produzione deve essere cambiato con un token sicuro!
+
+proxy:
+  secretToken: "CHANGE_ME"
+
+# ------------------------------------------------------------
+# Singleuser (notebook)
+# ------------------------------------------------------------
+# Questa è la sezione più ricca. Nota che nel file compare due volte singleuser: (la seconda sovrascrive la prima):
+
+singleuser:
+  image: #specifico docker container
+    name: jupyter/scipy-notebook #repository immagine
+    tag: latest #versione
+
+  storage: #persistenza dati
+    type: dynamic #PVC creati dinamicamente
+    dynamic: #parametri del provisioning
+      storageClass: ceph-rbd   # Usa Ceph RBD (distributed storage)
+      pvcNameTemplate: claim-{username}    #  Pattern con placeholder {username}
+      volumeNameTemplate: volume-{username} 
+      storageAccessModes: ["ReadWriteOnce"]   # Array YAML ([elemento1, elemento2])
+      storageCapacity: 20Gi
+
+  memory: # risorse RAM
+    limit: 8G # Massimo 8GB (hard limit)
+    guarantee: 4G # Riservati 4GB (minimum guaranteed)
+
+  cpu: # Risorse processore
+    limit: 4 # Max 4 core
+    guarantee: 2 # Minimo garantito 2 core
+
+  extraEnv: # Variabili d'ambiente nel container utente
+    DASK_DISTRIBUTED__SCHEDULER__WORK_STEALING: "True"
+
+# ------------------------------------------------------------
+# Profili utente (CPU / GPU)
+# ------------------------------------------------------------
+# singleuser:
+#   profileList:
+#     - $(cat jupyterhub/profiles/cpu-small.yaml)
+#     - $(cat jupyterhub/profiles/cpu-large.yaml)
+#     - $(cat jupyterhub/profiles/gpu.yaml)
+
+singleuser:
+  profileList: # Array di profili (lista YAML con -)
+    - display_name: "CPU Small" # nome visualizzato nella UI
+      description: "2 CPU, 4GB RAM" #testo descrittivo
+      kubespawner_override: #override parametri Kubernetes
+        cpu_limit: 2 #limiti risorse CPU
+        cpu_guarantee: 1 #garanzie risorse CPU
+        mem_limit: 4G #limiti risorse memoria
+        mem_guarantee: 2G #garanzie risorse memoria
+
+    - display_name: "CPU Large"
+      description: "8 CPU, 32GB RAM"
+      kubespawner_override:
+        cpu_limit: 8
+        cpu_guarantee: 4
+        mem_limit: 32G
+        mem_guarantee: 16G
+
+    - display_name: "GPU"
+      description: "1 GPU, 4 CPU, 16GB RAM"
+      kubespawner_override:
+        cpu_limit: 4
+        mem_limit: 16G
+        extra_resource_limits: #mappa risorse speciali
+          nvidia.com/gpu: 1 #Richiede 1 GPU NVIDIA
+
+# ------------------------------------------------------------
+# Networking
+# ------------------------------------------------------------
+# Una NetworkPolicy è una risorsa Kubernetes che controlla il traffico di rete a livello di pod.
+# Cosa fa:
+
+# - Quando enabled: true, JupyterHub crea automaticamente regole che isolano i pod degli utenti
+# - I notebook degli utenti possono comunicare solo con:
+#   * Il proxy JupyterHub
+#   * Il DNS (per risoluzione nomi)
+#   * Eventuali servizi esplicitamente permessi
+# - Blocca il traffico tra pod utente diversi (prevenzione di lateral movement)
+# In pratica: Se un utente "mario" avvia un server, il suo pod è "blindato" — altri utenti non possono raggiungerlo direttamente via rete, anche se sapessero il suo IP.
+
+networkPolicy: #sicurezza di rete
+  enabled: true
+
+# ------------------------------------------------------------
+# Culling (spegnimento automatico notebook inattivi)
+# ------------------------------------------------------------
+cull: #gestione automatica risorse
+  enabled: true #servizio culling attivo
+  timeout: 3600 #Tempo di inattività (in secondi) prima dello shutdown: 3600s = 1 ora
+  every: 600 #Frequenza di controllo: 600s = 10 minuti
+
+# Come funziona:
+
+# 1) Ogni 10 minuti (every: 600), un servizio verifica tutti i server attivi
+# 2) Se un server non ha avuto attività (nessun kernel in esecuzione, nessuna connessione attiva) per più di 1 ora (timeout: 3600)
+# 3) Il server viene arrestato automaticamente (i dati sui volumi persistenti rimangono salvati)
+# Perché è importante: Evita che utenti lascino notebook aperti per giorni consumando CPU/RAM inutilmente.
+
+
+# ------------------------------------------------------------
+# Ingress (opzionale)
+# ------------------------------------------------------------
+# Un Ingress è la porta d'ingresso standard in Kubernetes per esporre servizi HTTP/HTTPS all'esterno del cluster.
+
+ingress: #esposizione esterna
+  enabled: false #Attualmente disabilitato — JupyterHub non è esposto via Ingress
+  hosts: #Domini DNS che punteranno al servizio
+    - jupyterhub.example.com
+  tls: #Abilita HTTPS con certificato TLS
+    - secretName: jupyterhub-tls # Nome del Secret Kubernetes contenente certificato+chiave
+      hosts:
+        - jupyterhub.example.com # Dominio coperto dal certificato
+
+# Flusso se fosse "enabled: true"":
+
+# 1) Utente digita https://jupyterhub.example.com
+# 2) L'Ingress Controller (es. NGINX, Traefik) riceve la richiesta
+# 3) Termina TLS (decrittografia HTTPS) usando il certificato dal Secret jupyterhub-tls
+# 4) Inoltra il traffico al servizio JupyterHub interno
+# Nota: Con enabled: false, JupyterHub è probabilmente esposto tramite un LoadBalancer di tipo NodePort o con un proxy inverso esterno al cluster.
+

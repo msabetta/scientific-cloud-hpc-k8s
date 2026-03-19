@@ -1,0 +1,154 @@
+# ============================================================
+# Spark Operator - Configurazione per HPC / Cloud Scientifico
+# ============================================================
+
+# Questo file è un manifest di configurazione Helm per il deployment dello Spark Operator su Kubernetes, 
+# uno strumento fondamentale per orchestrare job Apache Spark in ambienti containerizzati.
+
+# Flusso di Esecuzione Completo
+# 1) Deploy: Helm installa l'operatore + webhook + RBAC
+# 2) Submit: L'utente crea uno SparkApplication CRD
+# 3) Validazione: Webhook controlla la risorsa
+# 4) Orchestrazione: Il controller crea il pod Driver prima
+# 5) Scheduling: Il Driver richiede i pod Executor a Kubernetes
+# 6) Esecuzione: Spark distribuisce i task sugli executor
+# 7) Cleanup: Al termine, l'operatore pulisce i pod (o li lascia per log retrieval)
+# Questa architettura trasforma Kubernetes in un vero "cluster manager" per Spark, eliminando la necessità di YARN o Mesos, con vantaggi come auto-scaling nativo, gestione storage (PVC), e integrazione con l'ecosistema cloud-native.
+
+
+# ------------------------------------------------------------
+# Spark Operator
+# ------------------------------------------------------------
+# Questa è la sezione principale che configura l'operatore stesso:
+sparkOperator:
+  enabled: true
+  image:
+    repository: gcr.io/spark-operator/spark-operator
+    tag: v1beta2-1.3.8-3.1.1
+    pullPolicy: IfNotPresent
+
+  controllerThreads: 4           # Parallellismo: gestisce 4 operazioni simultanee
+  webhookPort: 8080              # Porta per il webhook di validazione
+  metricsPort: 10254             # Porta per l'esposizione delle metriche
+
+
+  # Abilita il webhook per validazione e mutazione
+  # Il webhook è un componente critico che intercetta le richieste API di Kubernetes. Quando crei uno SparkApplication, il webhook:
+  # - Valida: controlla che la sintassi sia corretta (es. memory request valida)
+  # - Muta: aggiunge automaticamente configurazioni mancanti (es. labels, sidecar containers)
+
+  enableWebhook: true
+
+  # Abilita la gestione dei driver/executor come CRD
+  sparkJobNamespace: "" #Puoi isolare gli job Spark in namespace specifici. Vuoto significa "tutti i namespace".
+  createSparkJobNamespace: false
+
+  # Permette di usare SparkSubmit direttamente
+  # Queste configurazioni permettono allo Spark Operator di usare spark-submit tradizionale come backend alternativo. L'URL k8s://https://kubernetes.default.svc indica a Spark di usare il master Kubernetes nativo invece di YARN o Standalone.
+  sparkSubmitCommand: "/usr/bin/spark-submit"
+  sparkSubmitArgs: "--master k8s://https://kubernetes.default.svc --deploy-mode cluster --conf spark.kubernetes.authenticate.driver.serviceAccountName=spark"
+  sparkSubmitEnv:
+    - name: SPARK_SUBMIT_EXTRA_CLASSPATH
+      value: "/opt/spark/jars/*"
+
+# ------------------------------------------------------------
+# Webhook
+# ------------------------------------------------------------
+# Configura il Mutating/Validating Admission Webhook
+# Questo è un pattern Kubernetes avanzato: quando fai kubectl apply -f spark-job.yaml, l'API Server chiama il webhook dell'operatore PRIMA di persistere l'oggetto nel database (etcd).
+webhook:
+  enabled: true
+  namespaceSelector: {}
+  failurePolicy: Fail            # Se il webhook è down, blocca la creazione risorse
+  sideEffects: None              # Non modifica altre risorse oltre allo SparkApplication
+  timeoutSeconds: 10             # Timeout per evitare blocchi indefiniti
+  reinvocationPolicy: Never
+
+# ------------------------------------------------------------
+# Monitoring
+# ------------------------------------------------------------
+# Abilita il ServiceMonitor per Prometheus Operator
+#
+# Lo Spark Operator espone metriche come:
+# - Numero di applicazioni in stato RUNNING, COMPLETED, FAILED
+# - Durata dei job
+# - Risorse allocate (CPU/memory GPU)
+# - Errori del controller
+#
+metrics:
+  enableMetrics: true
+  serviceMonitor:
+    enabled: true
+    namespace: monitoring # Namespace dove risiede Prometheus
+    interval: 30s         # Frequenza di scrape
+    scrapeTimeout: 10s
+    selector:
+      matchLabels:
+        app: spark-operator
+
+
+
+# ------------------------------------------------------------
+# RBAC
+# ------------------------------------------------------------
+
+# Definisce i permessi Kubernetes che l'operatore necessita
+# Questo permette all'operatore di:
+# - Creare/aggiornare/eliminare risorse custom SparkApplication
+# - Gestire Pod e Service per driver/executor
+# - Creare CronJob per applicazioni schedulate
+rbac:
+  create: true
+  rules:
+    - apiGroups: [""]
+      resources: ["pods", "services", "endpoints", "configmaps", "events"]
+      verbs: ["*"]
+    - apiGroups: ["apps"]
+      resources: ["deployments", "statefulsets", "daemonsets"]
+      verbs: ["*"]
+    - apiGroups: ["batch"]
+      resources: ["jobs", "cronjobs"]
+      verbs: ["*"]
+    - apiGroups: ["sparkoperator.k8s.io"]
+      resources: ["sparkapplications", "scheduledsparkapplications"]
+      verbs: ["*"]
+
+# ------------------------------------------------------------
+# Service Account
+# ------------------------------------------------------------
+# Crea un account dedicato spark che viene montato nei pod Spark. Questo è critico per la security: i pod Spark usano questo service account per chiamare l'API Kubernetes (es. per il dynamic allocation degli executor).
+serviceAccounts:
+  spark:
+    create: true
+    name: spark
+
+# ------------------------------------------------------------
+# Spark Defaults (opzionali)
+# ------------------------------------------------------------
+sparkDefaults:
+  spark.executor.instances: "2"      # Default: 2 executor
+  spark.executor.memory: "4g"        # 4GB RAM per executor
+  spark.executor.cores: "2"          # 2 core CPU per executor
+  spark.driver.memory: "2g"
+  spark.kubernetes.container.image.pullPolicy: "IfNotPresent"
+  spark.kubernetes.container.image: "gcr.io/spark-operator/spark-py:v3.1.1"
+  spark.kubernetes.authenticate.driver.serviceAccountName: "spark"
+  spark.kubernetes.namespace: "default"
+  spark.kubernetes.driver.pod.name: "spark-driver"
+  spark.kubernetes.executor.podNamePrefix: "spark-executor"
+  spark.kubernetes.driver.label.app: "spark"
+  spark.kubernetes.executor.label.app: "spark"
+
+
+
+# ------------------------------------------------------------
+# GPU Support (opzionale)
+# ------------------------------------------------------------
+# Sezione opzionale per workload HPC (High Performance Computing)
+gpu:
+  enabled: false
+  resourceName: "nvidia.com/gpu"  # Vendor GPU
+  executor:
+    gpuAmount: 1  # 1 GPU per executor
+  driver:
+    gpuAmount: 1  # 1 GPU per driver

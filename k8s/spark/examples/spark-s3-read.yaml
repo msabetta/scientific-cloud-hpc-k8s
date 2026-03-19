@@ -1,0 +1,89 @@
+# Questo YAML definisce una SparkApplication per Kubernetes usando lo Spark Operator. 
+# Riassunto del Flusso
+# 1) Lo Spark Operator crea un Pod Driver con le credenziali AWS
+# 2) Il Driver richiede a Kubernetes la creazione di 2 Pod Executor
+# 3) Tutti i componenti usano l'endpoint MinIO interno (minio.default.svc.cluster.local:9000)
+# 4) L'applicazione legge s3a://mybucket/data/input.csv usando le librerie S3A
+# 5) I risultati possono essere scritti nello stesso bucket S3/MinIO
+# Questo è uno schema tipico per Spark on Kubernetes che accede a storage S3-compatibile (MinIO, Ceph, AWS S3) in un ambiente cloud-native.
+apiVersion: sparkoperator.k8s.io/v1beta2
+kind: SparkApplication # Oggetto custom Kubernetes gestito dallo Spark Operator
+metadata:
+  name: spark-s3-read # Identificativo unico dell'applicazione nel cluster
+  namespace: default # Namespace Kubernetes dove verrà eseguito (default)
+spec:
+  type: Scala # Il codice è scritto in Scala (alternative: Python, Java, R)
+  mode: cluster # Il driver gira all'interno del cluster K8s (non localmente)
+  image: bitnami/spark:3.5.0 # Immagine Docker contenente Spark 3.5.0
+  imagePullPolicy: IfNotPresent
+
+  mainClass: org.apache.spark.examples.SparkPi #  Classe Java/Scala con il metodo main() da eseguire (qui è l'esempio SparkPi che calcola Pi)
+  mainApplicationFile: "local:///opt/spark/examples/jars/spark-examples_2.12-3.5.0.jar" # Percorso del JAR contenente il codice (local:// = dentro l'immagine Docker)
+
+  sparkVersion: "3.5.0" # Versione di Spark da utilizzare
+
+  restartPolicy:
+    type: Never
+
+  driver:
+    cores: 1 # 1 core CPU allocato
+    memory: 2g # 2 GB di RAM allocati
+    serviceAccount: spark  # Account K8s con permessi per creare/rimuovere pod executor
+    env:
+      - name: AWS_ACCESS_KEY_ID
+        valueFrom:
+          secretKeyRef:
+            name: s3-credentials
+            key: accessKey
+      - name: AWS_SECRET_ACCESS_KEY
+        valueFrom:
+          secretKeyRef:
+            name: s3-credentials
+            key: secretKey
+    javaOptions: >
+      -Dspark.hadoop.fs.s3a.endpoint=http://minio.default.svc.cluster.local:9000
+      -Dspark.hadoop.fs.s3a.path.style.access=true
+      -Dspark.hadoop.fs.s3a.impl=org.apache.hadoop.fs.s3a.S3AFileSystem
+
+  executor:
+    cores: 1 #1 core CPU per ogni executor
+    instances: 2 #Vengono creati 2 pod executor (parallellismo)
+    memory: 2g #2 GB di RAM per ogni executor
+    env: #Variabili d'Ambiente AWS (S3/MinIO)
+    #Questo legge le credenziali AWS da un Secret Kubernetes chiamato s3-credentials, evitando di esporre le chiavi in chiaro nel YAML.
+      - name: AWS_ACCESS_KEY_ID
+        valueFrom:
+          secretKeyRef:
+            name: s3-credentials
+            key: accessKey
+      - name: AWS_SECRET_ACCESS_KEY
+        valueFrom:
+          secretKeyRef:
+            name: s3-credentials
+            key: secretKey
+    #Java Options (Configurazione S3A):
+    # 1) Punta a MinIO (S3-compatibile) dentro il cluster K8s, non ad AWS reale
+    # 2) Necessario per MinIO (usa http://host/bucket invece di http://bucket.host)
+    # 3) Implementazione Hadoop per leggere/scrivere su S3
+    javaOptions: >
+      -Dspark.hadoop.fs.s3a.endpoint=http://minio.default.svc.cluster.local:9000
+      -Dspark.hadoop.fs.s3a.path.style.access=true
+      -Dspark.hadoop.fs.s3a.impl=org.apache.hadoop.fs.s3a.S3AFileSystem
+  #Dipendenze Aggiuntive (JARs)
+  # Questi JAR sono necessari per il connettore S3A:
+  # - hadoop-aws-3.3.4.jar → Implementazione Hadoop per S3
+  # - aws-java-sdk-bundle → SDK AWS con tutte le dipendenze
+  deps: 
+    jars:
+      - "local:///opt/spark/jars/hadoop-aws-3.3.4.jar"
+      - "local:///opt/spark/jars/aws-java-sdk-bundle-1.12.262.jar"
+  #Configurazioni Spark (sparkConf)
+  sparkConf:
+    "spark.hadoop.fs.s3a.connection.ssl.enabled": "false" #Disabilita HTTPS (MinIO interno usa HTTP)
+    "spark.hadoop.fs.s3a.path.style.access": "true"
+    "spark.hadoop.fs.s3a.fast.upload": "true" #Upload parallelo su S3 per migliori performance
+    "spark.hadoop.fs.s3a.committer.name": "directory" #Strategia di commit per scritture consistenti
+    "spark.hadoop.fs.s3a.committer.magic.enabled": "false"
+
+  arguments:
+    - "s3a://mybucket/data/input.csv" #Percorso del file CSV da leggere, con protocollo s3a:// (il filesystem Hadoop per S3).
